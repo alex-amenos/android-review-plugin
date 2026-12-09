@@ -50,6 +50,16 @@ Claude users only receive updates when that version changes, so bump it whenever
 
 Each bump also needs a `CHANGELOG.md` entry dated in the release, under the new version. Docs-only changes (README, this file) don't need a bump. Changing the agent's behavior does.
 
+**Tags.** Every released version gets a Git tag named `version/<version>`, where `<version>` is the value in `.claude-plugin/plugin.json` (for example `version/0.4.0`). Tag the commit on `main` that first contains that version, which is normally the merge commit of the PR that bumped it. After the release PR merges:
+
+```bash
+git fetch origin main
+git tag -a version/X.Y.Z <merge-commit> -m "Release X.Y.Z"
+git push origin version/X.Y.Z
+```
+
+Don't move or delete a published tag. If a release is wrong, bump the version and tag the fix.
+
 ## Documentation
 
 - Keep the README accurate for all three tools. If you change an install path, a script option, or a skill's behavior, update the README in the same change.
