@@ -115,11 +115,65 @@ Any tool that reads `SKILL.md` folders can use the contents of `skills/` directl
 
 ## Usage
 
-Ask your agent to review a diff or PR, for example:
+### What you need
 
-- "Review this PR for architecture issues."
-- "Check the Compose changes in this branch."
-- "Look for leaks and main-thread work in this diff."
+Open your Android project in your agent and point it at the change you want reviewed: a branch, a diff, a PR, or specific files. The skills read the code around the change too, so run the agent from the project root. They work best when the repo has an `AGENTS.md` (or similar docs) describing its architecture, because each skill builds a picture of the team's own rules before judging anything.
+
+### Running a review
+
+You don't have to name a skill. Each one has a description the agent matches against your request, so asking in plain words is enough.
+
+| To review... | Ask something like | Skill used |
+| --- | --- | --- |
+| Layering and modules | "Review this PR for architecture issues." / "Does this change respect our module boundaries?" | `android-architecture-review` |
+| Compose or View UI | "Check the Compose changes in this branch." / "Any state hoisting or recomposition problems here?" | `android-compose-ui-review` |
+| Speed and leaks | "Look for leaks and main-thread work in this diff." / "Could this cause jank on scroll?" | `android-perf-memory-review` |
+| Everything | "Review this PR with all three Android review skills." | All three, one after another |
+
+To pick a skill explicitly:
+
+- **Claude:** type `/` and choose it. Plugin skills are listed as `/<plugin>:<skill>`, so these appear as `/android-review-plugin:android-architecture-review` and so on.
+- **OpenCode:** name the skill in your prompt, for example "use the android-compose-ui-review skill on this diff". The agent loads skills with its `skill` tool.
+- **Gemini CLI:** name the skill in your prompt. The agent asks your permission before it activates a skill. Run `/skills` to see what's available.
+
+### What you get back
+
+Each skill returns a short list of findings, most important first. Every finding has a severity, a location, a concrete reason, and a suggested fix. This example is illustrative:
+
+```
+Architecture profile (inferred): MVVM with UDF; feature modules depend on
+:core:data-api, never :core:data-impl; UI must not touch repositories.
+
+[Blocking] feature/profile/ProfileScreen.kt:42 - Composable calls the repository directly
+Why it matters: UI reaches into the data layer, which breaks the layer rule and makes the screen untestable without a database.
+Fix: expose the data through ProfileViewModel state and call the ViewModel from the screen.
+
+[Suggestion] core/network/ApiClient.kt:12 - Class is public but only used inside :core:network
+Why it matters: public surface invites other modules to depend on it.
+Fix: mark it `internal`.
+
+Looks good: state flows one way and the new module depends on the api module only.
+No other blocking items.
+```
+
+| Severity | Meaning |
+| --- | --- |
+| **Blocking** | Breaks a team rule or causes a costly problem: a definite leak, main-thread I/O, a layering violation that is hard to undo. |
+| **Important** | Likely to cause pain soon. Fix it or consciously defer it. |
+| **Suggestion** | An improvement. Fine to ignore. |
+
+The skills cap themselves at about eight findings, group repeats under one root cause, and skip anything a linter already catches.
+
+### Tips
+
+- **Review the right size.** A single PR or branch gives better results than "review the whole app".
+- **Re-reviews:** after you push fixes, ask for a re-review. The skills look only at the new changes and don't repeat findings you already resolved or dismissed. Tell the agent which findings you're ignoring on purpose.
+- **Give evidence for performance questions.** If your CI produces Macrobenchmark results or LeakCanary traces, share them. `android-perf-memory-review` uses them to back its findings. Without them it reasons from the code and says so.
+- **Correct the inferred profile.** The architecture skill states the rules it inferred at the top. If one is wrong, say so and ask for a re-run.
+
+### What the skills won't do
+
+They only comment. They never push code, open PRs, or approve a merge: that stays with your team and your branch protection rules. They also don't replace linters, tests, or a human reviewer's judgment on product decisions.
 
 ## Contributing
 
