@@ -24,46 +24,94 @@ Any other tool that reads `SKILL.md` folders can use the contents of `skills/` d
 
 ## Install
 
+Every tool can use the skills at two levels:
+
+- **Project level:** only in one repository. Commit the skills to the repo and the whole team gets them.
+- **User level:** in every project on your machine. Nothing is committed, so it only affects you.
+
+| Level | Claude | OpenCode | Gemini CLI |
+| --- | --- | --- | --- |
+| Project | `claude plugin install ... --scope project` | `.opencode/skills/` | `.gemini/skills/` |
+| User | `claude plugin install ...` (default) | `~/.config/opencode/skills/` | `~/.gemini/skills/` |
+
+For OpenCode and Gemini CLI, "installing" means copying the skill folders into the right directory. Clone this repo first:
+
+```bash
+git clone https://github.com/alex-amenos/android-review-plugin
+```
+
 ### Claude
 
-Add this repository as a plugin marketplace, then install the plugin:
+Add this repository as a plugin marketplace once, then install the plugin at the scope you want.
 
 ```
 /plugin marketplace add alex-amenos/android-review-plugin
 /plugin install android-review-plugin@android-review-plugin
 ```
 
+In a session, the install command opens the plugin's details and asks you to choose a scope:
+
+- **Install for you (user scope):** every project on this machine. Recorded in `~/.claude/settings.json`.
+- **Install for all collaborators on this repository (project scope):** recorded in `.claude/settings.json`, which you commit.
+- **Install for you, in this repo only (local scope):** recorded in `.claude/settings.local.json`.
+
+From a shell you can pick the scope with a flag. User scope is the default:
+
+```bash
+claude plugin marketplace add alex-amenos/android-review-plugin
+claude plugin install android-review-plugin@android-review-plugin --scope project
+```
+
+Committing a project-scope install enables the plugin for your teammates but doesn't download it to their machines. Each collaborator runs the `claude plugin install ... --scope project` command once per clone.
+
 You can also download the packaged `.plugin` file and add it from the plugin settings in the Claude desktop app.
 
 ### OpenCode
 
-[OpenCode](https://opencode.ai) reads the same `SKILL.md` format, so the skills work there unchanged. A copy lives in `.opencode/skills/`, so opening this repo in OpenCode picks them up.
+[OpenCode](https://opencode.ai) reads the same `SKILL.md` format, so the skills work there unchanged.
 
-To use them in your own Android project, copy the skill folders into it:
+**Project level.** Copy the skills into your Android project and commit them:
 
 ```bash
-git clone https://github.com/alex-amenos/android-review-plugin
 mkdir -p your-android-project/.opencode/skills
 cp -R android-review-plugin/skills/* your-android-project/.opencode/skills/
 ```
 
-To make them available in every project, copy them to `~/.config/opencode/skills/` instead. OpenCode also reads `.claude/skills/` and `.agents/skills/`, so a project that already uses one of those can use it.
+**User level.** Copy them to your global config so every project gets them:
+
+```bash
+mkdir -p ~/.config/opencode/skills
+cp -R android-review-plugin/skills/* ~/.config/opencode/skills/
+```
+
+OpenCode also reads `.claude/skills/` and `.agents/skills/` (and the `~/` equivalents), so a project that already uses one of those can put the skills there. Opening this repo itself in OpenCode picks up its own `.opencode/skills/` copy.
 
 ### Gemini CLI
 
-[Gemini CLI](https://geminicli.com) also reads the `SKILL.md` format. A copy lives in `.gemini/skills/`, so running `gemini` inside this repo picks the skills up as workspace skills.
+[Gemini CLI](https://geminicli.com) also reads the `SKILL.md` format.
 
-To use them in your own Android project, copy the skill folders into it:
+**Project level (workspace skills).** Copy the skills into your Android project and commit them:
 
 ```bash
-git clone https://github.com/alex-amenos/android-review-plugin
 mkdir -p your-android-project/.gemini/skills
 cp -R android-review-plugin/skills/* your-android-project/.gemini/skills/
 ```
 
-To make them available in every project, copy them to `~/.gemini/skills/`, or run `gemini skills link android-review-plugin/skills` to symlink them there. Gemini CLI also reads the `.agents/skills/` alias.
+**User level.** Copy them to your home folder, or symlink the whole folder with Gemini CLI's link command:
 
-Run `/skills` in a session (or `gemini skills list` in a terminal) to check they were found. If they don't show up, check your Gemini CLI version's docs: agent skills have been described as an experimental feature that must be enabled in settings.
+```bash
+mkdir -p ~/.gemini/skills
+cp -R android-review-plugin/skills/* ~/.gemini/skills/
+
+# or, to keep them linked to your clone:
+gemini skills link android-review-plugin/skills
+```
+
+Gemini CLI also reads the `.agents/skills/` alias. Run `/skills` in a session (or `gemini skills list` in a terminal) to check the skills were found. If they don't show up, check your Gemini CLI version's docs: agent skills have been described as an experimental feature that must be enabled in settings. Running `gemini` inside this repo picks up its own `.gemini/skills/` copy.
+
+### Other tools
+
+Any tool that reads `SKILL.md` folders can use the contents of `skills/` directly. Copy the folders to wherever that tool looks for project or user skills.
 
 ## Usage
 
