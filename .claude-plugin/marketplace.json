@@ -7,7 +7,7 @@
     {
       "name": "android-review-plugin",
       "source": "./",
-      "description": "Claude skills for reviewing Android pull requests: architecture, Jetpack Compose UI, and performance/memory."
+      "description": "Agent skills for reviewing Android pull requests: architecture, Jetpack Compose UI, and performance/memory."
     }
   ]
 }
