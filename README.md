@@ -1,6 +1,6 @@
 # android-review-plugin
 
-Agent skills for reviewing Android pull requests: architecture, Jetpack Compose UI, and performance and memory. The four skills use the open `SKILL.md` format, so they work with Claude, OpenCode, Gemini CLI, and other tools that read it.
+Agent skills for reviewing Android pull requests: architecture, Jetpack Compose UI, performance and memory, and security. The five skills use the open `SKILL.md` format, so they work with Claude, OpenCode, Gemini CLI, and other tools that read it.
 
 The skills review a pull request the way a plainspoken senior Android engineer would. They learn the team's own architecture instead of applying a generic style guide, label every finding as **blocking**, **important**, or **suggestion**, and keep noise low. They only comment: humans own the merge, and nothing here pushes code or approves a PR.
 
@@ -8,10 +8,11 @@ The skills review a pull request the way a plainspoken senior Android engineer w
 
 | Skill | What it checks |
 | --- | --- |
-| `android-pr-review` | Runs the three reviews below on a PR, branch, or module and returns one combined, ranked review: duplicates merged, at most about 12 findings, counts and a merge verdict. Start here. |
-| `android-architecture-review` | Layer boundaries, `api` vs `impl` module dependencies, UDF state and events, visibility. Builds an architecture profile from AGENTS.md and the Gradle module graph first. |
+| `android-pr-review` | Runs the four reviews below on a PR, branch, or module and returns one combined, ranked review: duplicates merged, at most about 12 findings, a test check, counts and a merge verdict. Start here. |
+| `android-architecture-review` | Layer boundaries, `api` vs `impl` module dependencies, UDF state and events, visibility, single source of truth, one-off events, process death. Builds an architecture profile from AGENTS.md and the Gradle module graph first. |
 | `android-compose-ui-review` | Compose stability, state hoisting, `remember` keys, lazy lists, lifecycle-aware flow collection, accessibility, theming. Also covers View-based code during migrations. |
-| `android-perf-memory-review` | Main-thread work, hot-path allocations, leaks, coroutine and listener cleanup, Macrobenchmark and LeakCanary evidence. |
+| `android-perf-memory-review` | Main-thread work, hot-path allocations, leaks, coroutine cancellation and cleanup, shared mutable state, Macrobenchmark and LeakCanary evidence. |
+| `android-security-review` | Hardcoded secrets, plaintext token storage, cleartext or unverified TLS, exported components, intent and deep link handling, WebView settings, SQL injection, release build flags. A code read, not a security audit. |
 
 ## Agent
 
@@ -19,7 +20,7 @@ The skills review a pull request the way a plainspoken senior Android engineer w
 
 It reviews the way [droidfast.dev](https://droidfast.dev/) describes its own approach, as an independent interpretation:
 
-- **One review, not four.** It covers architecture, Compose UI, performance, and memory, and merges them into a single ranked list.
+- **One review, not five.** It covers architecture, Compose UI, performance, memory, and security, and merges them into a single ranked list.
 - **The team's rules first.** It learns your architecture from `AGENTS.md`, your docs, and the Gradle module graph before judging anything.
 - **Ranked and quiet.** Findings are labeled Blocking, Important, or Suggestion, and noise is cut.
 - **Incremental re-reviews.** Given an earlier review, it looks only at what changed and skips findings that were fixed, answered, or muted.
@@ -204,7 +205,8 @@ You don't have to name a skill. Each one has a description the agent matches aga
 | Layering and modules | "Review this PR for architecture issues." / "Does this change respect our module boundaries?" | `android-architecture-review` |
 | Compose or View UI | "Check the Compose changes in this branch." / "Any state hoisting or recomposition problems here?" | `android-compose-ui-review` |
 | Speed and leaks | "Look for leaks and main-thread work in this diff." / "Could this cause jank on scroll?" | `android-perf-memory-review` |
-| Everything | "Review this PR." / "Do a full Android review of this branch." | `android-pr-review` (runs the three above and merges the results) |
+| Security | "Check this diff for security problems." / "Is this deep link handled safely?" | `android-security-review` |
+| Everything | "Review this PR." / "Do a full Android review of this branch." | `android-pr-review` (runs the four above and merges the results) |
 
 To pick a skill explicitly:
 

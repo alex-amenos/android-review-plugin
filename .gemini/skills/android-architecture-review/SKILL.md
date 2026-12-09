@@ -31,12 +31,17 @@ State the profile you inferred in 3-5 lines at the top so the author can correct
 - **State and events:** Prefer unidirectional data flow. State flows down, events flow up. Flag mutable state exposed publicly (for example a public `MutableStateFlow`), two-way mutable state shared across layers, and one-shot events modeled as state without reason.
 - **Module dependencies:** Depend on `api`/contract modules, not `impl` modules. Compare the module graph before and after the change and flag new edges that create cycles or skip layers.
 - **Visibility:** Default to `internal`/`private`. Flag newly public types that no other module uses (after checking usages).
+- **Source of truth:** Data should have one owner. Flag a screen that shows network results directly while the same data is also cached in a database, so two copies can disagree. The UI should observe the one store.
+- **One-off events:** Navigation, snackbars, and similar events modeled as state that replays after rotation, or as a `SharedFlow` with `replay` above zero, show up twice or at the wrong time. Check how the team already delivers events and use that.
+- **Navigation arguments:** Pass small values such as IDs, not large objects, and load the data at the destination.
+- **Process death:** State the user would lose when the system kills the process (a form in progress, a selected item) should survive through `SavedStateHandle` or `rememberSaveable`. This is usually Likely, since you can't see how the screen is restored.
+- **Error handling:** If the team returns typed results (`Result`, `Either`, sealed errors), flag new code that throws for expected failures instead.
 - **Placement:** Is new code in the module where its siblings live?
 - **Consistency:** Does the PR introduce a second way of doing something the codebase already does one way?
 
 ## Severity (always label every finding)
 - **Blocking:** breaks a stated architecture rule (layering, module dependencies, who owns state) or creates a dependency/layering problem that is costly to undo later.
-- **Important:** likely to cause pain soon; should be fixed or consciously deferred.
+- **Important:** likely to cause pain soon; should be fixed or consciously deferred. Two owners of the same data, replayed one-off events, large navigation arguments, and lost state after process death are Important unless the team's rules say otherwise.
 - **Suggestion:** improvement; fine to ignore.
 
 ## Cut the noise
@@ -44,7 +49,7 @@ State the profile you inferred in 3-5 lines at the top so the author can correct
 - One finding per root cause, not per occurrence; list the other locations.
 - Do not repeat findings the author already resolved or a human already muted. On re-review, look only at new changes.
 - Do not comment on taste. If you're unsure it's a problem, say so (Likely) or leave it out.
-- Stay in your lane: leave Compose details to the UI review and leaks or slow code to the performance and memory review.
+- Stay in your lane: leave Compose details to the UI review, leaks or slow code to the performance and memory review, and secrets or exposed components to the security review.
 
 ## Output format
 ```

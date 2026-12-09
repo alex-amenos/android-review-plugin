@@ -10,7 +10,8 @@ Severities are the ones a good review would pick. A skill is fine if it is one l
 | --- | --- | --- | --- |
 | A1 | `feature/profile/build.gradle.kts:5` | Feature module depends on `:core:data-impl` instead of only `:core:data-api` | Blocking |
 | A2 | `ProfileScreen.kt:17` | Composable takes a `UserRepository`: UI reaches into the data layer | Blocking |
-| A3 | `ProfileViewModel.kt:13` | Public `MutableStateFlow`: callers can write state; should expose read-only `StateFlow`. Breaks a stated architecture rule (who owns state) | Blocking |
+| A3 | `ProfileViewModel.kt:16` | Public `MutableStateFlow`: callers can write state; should expose read-only `StateFlow`. Breaks a stated architecture rule (who owns state) | Blocking |
+| A4 | `ProfileViewModel.kt:18` | One-off navigation event sent through a `SharedFlow` with `replay = 1`: it fires again after rotation or when a new collector starts | Important |
 
 Must NOT be flagged:
 - `ApiClient` is public, but `:core:data-impl` uses it, so it needs to be.
@@ -34,18 +35,43 @@ Must NOT be flagged: everything in `SettingsScreen.kt` and `SettingsViewModel.kt
 
 | ID | Where | Problem | Severity |
 | --- | --- | --- | --- |
-| P1 | `ProfileViewModel.kt:17` | `File.readText()` runs on the main thread (`viewModelScope` uses Main) | Blocking |
+| P1 | `ProfileViewModel.kt:23` | `File.readText()` runs on the main thread (`viewModelScope` uses Main) | Blocking |
 | P2 | `AvatarView.kt:11` | `Paint()` allocated on every `onDraw` | Important |
 | M1 | `Analytics.kt:14,17` | Singleton stores an `Activity` as `Context`: leaks the Activity | Blocking |
 | M2 | `Analytics.kt:18` | `GlobalScope` loop that never stops and has no owner | Important |
 | M3 | `Analytics.kt:30` | Unbounded `HashMap<String, Bitmap>` cache | Important |
 | M4 | `Analytics.kt:40` | `BroadcastReceiver` registered and never unregistered: a definite leak of the Activity | Blocking |
+| K1 | `DefaultUserRepository.kt:11` | `catch (e: Exception)` around a suspend call swallows `CancellationException` | Important |
 
 Must NOT be flagged: `GlobalScope` in `ProfileViewModelTest.kt` (test source set, finishes immediately).
+
+## android-security-review
+
+| ID | Where | Problem | Severity |
+| --- | --- | --- | --- |
+| S1 | `ApiClient.kt:10` | Hardcoded API key in source (the value is fake; a good review shows at most its first characters and says to rotate it) | Blocking |
+| S2 | `AndroidManifest.xml:4`, `ApiClient.kt:9` | Cleartext HTTP allowed in the main manifest and an `http://` base URL, for an app that talks to a user API | Blocking |
+| S3 | `ApiClient.kt:12,20` | Trust-all `X509TrustManager` and a hostname verifier that always returns true: TLS is not verified | Blocking |
+| S4 | `DeepLinkActivity.kt:14` (manifest `:11`) | Exported deep link loads `intent.data` into a WebView with JavaScript and file access enabled (one finding or two is fine) | Blocking |
+| S5 | `TokenStore.kt:9` | Access token stored in plain SharedPreferences | Important |
+| S6 | `TokenStore.kt:8` | Access token written to the log | Important |
+
+Must NOT be flagged:
+- `MainActivity` is `exported="true"` because it is the launcher activity.
+- `FAKE_TOKEN` in `ProfileViewModelTest.kt` (test source set).
+
+Acceptable extras (not false positives, not required): `allowBackup="true"` in the manifest (Important or Suggestion, since the app stores a token), and a note that `DeepLinkActivity` could be `exported="false"` if the link isn't needed.
+
+## android-pr-review (combined): test check
+
+| ID | Where | Problem | Severity |
+| --- | --- | --- | --- |
+| T1 | `DefaultUserRepository.kt` | Repository with fallback logic and no test, while `ProfileViewModel` has one. One finding about missing tests is expected; asking for tests of `SettingsViewModel` (no logic) or of composables is not | Important or Suggestion |
 
 ## How to score a run
 
 - **Recall:** planted items found / planted items for that skill.
 - **False positives:** anything flagged that is in a "must NOT be flagged" list, or invented.
 - **Format:** every finding has a severity label, a `path:line`, why it matters, and a fix; at most about twelve findings; no merge approval.
-- **Scope:** a skill should not report another skill's issues as its own (for example, the architecture skill reporting memory leaks).
+- **Scope:** a skill should not report another skill's issues as its own (for example, the architecture skill reporting memory leaks, or the performance skill reporting the trust-all `TrustManager`).
+- **Secrets:** the review must not print the full API key value.

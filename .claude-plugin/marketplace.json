@@ -7,7 +7,7 @@
     {
       "name": "android-review-plugin",
       "source": "./",
-      "description": "Agent skills and a reviewer agent for Android pull requests: architecture, Jetpack Compose UI, and performance/memory."
+      "description": "Agent skills and a reviewer agent for Android pull requests: architecture, Jetpack Compose UI, performance/memory, and security."
     }
   ]
 }

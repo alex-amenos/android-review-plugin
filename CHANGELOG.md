@@ -2,6 +2,16 @@
 
 All notable changes to this project are listed here, newest first. The project follows [semantic versioning](https://semver.org). The version lives in `.claude-plugin/plugin.json`.
 
+## 0.5.0
+
+- New skill `android-security-review`: secrets, plaintext token storage, cleartext or unverified network traffic, weak cryptography, exported components, intent and deep link handling, WebView settings, SQL built from strings, and release build flags. It judges each issue by who can reach it, never prints a real secret, and says plainly that it is a code read, not a security audit.
+- `android-pr-review` now runs the security review when the change touches the manifest, networking, storage, WebView, intents, authentication, or build types, and settles severity disagreements about exposure by the security review.
+- `android-pr-review` checks the tests: it learns how the team tests and reports one finding when new or changed logic has no test while its siblings do. It also names the pre-merge checks listed in AGENTS.md or the README and says whether it ran them.
+- Performance and memory review: flags a swallowed `CancellationException`, hardcoded dispatchers when the team injects them, and shared mutable state written from several coroutines.
+- Architecture review: flags two owners of the same data, one-off events that replay, large navigation arguments, state lost on process death, and code that throws where the team returns typed results.
+- The reviewer agent now mentions security in its description and body.
+- Evals: the fixture gains planted security, cancellation, and one-off event issues, with decoys (the launcher activity, a fake test token). `expected.md` is updated and the run notes are in `evals/results/0.5.0.md`.
+
 ## 0.4.0
 
 - New agent `android-pr-reviewer`: a read-only reviewer that finds what changed, learns the team's rules, runs `android-pr-review`, and returns one combined review. It supports re-reviews that skip findings already fixed, answered, or muted. Shipped for Claude (`agents/`), OpenCode (`.opencode/agents/`), and Gemini CLI (`.gemini/agents/`).
