@@ -1,0 +1,63 @@
+# AGENTS.md
+
+Instructions for AI coding agents (and humans) working in this repository. `CLAUDE.md` is a symlink to this file, so every tool reads the same rules.
+
+## What this repo is
+
+Agent skills for reviewing Android pull requests: architecture, Jetpack Compose UI, and performance/memory. The skills use the open `SKILL.md` format and ship for Claude (as a plugin), OpenCode, and Gemini CLI. There is no application code and no build step; the product is Markdown and a few shell scripts.
+
+The review approach is inspired by droidfast.dev. This project is independent. Never present it as affiliated with or endorsed by droidfast.dev, and never copy that site's text.
+
+## Layout
+
+```
+.claude-plugin/plugin.json      Claude plugin manifest. Holds the project version.
+.claude-plugin/marketplace.json Lets the repo be added as a Claude marketplace.
+skills/<name>/SKILL.md          Source of truth for every skill.
+.opencode/skills/               Generated copy of skills/ for OpenCode. Do not edit.
+.gemini/skills/                 Generated copy of skills/ for Gemini CLI. Do not edit.
+scripts/sync-agent-skills.sh    Regenerates the two copies above from skills/.
+scripts/install-skills.sh       Installs or updates the skills for OpenCode or Gemini CLI.
+CHANGELOG.md                    Release notes, newest first.
+```
+
+## Rules for changing skills
+
+1. **Edit only `skills/`.** Then run `./scripts/sync-agent-skills.sh` and commit the regenerated copies in the same commit. Check for drift with:
+   ```bash
+   ./scripts/sync-agent-skills.sh && git diff --exit-code
+   ```
+2. **Frontmatter:** every `SKILL.md` needs `name` and `description`.
+   - `name` must equal its folder name and match `^[a-z0-9]+(-[a-z0-9]+)*$`.
+   - `description` is 1 to 1024 characters and says when to use the skill, because the agent picks skills by it.
+3. **Keep the skills tool-neutral.** Write instructions that work in any agent. Don't depend on Claude-only tools, slash commands, or MCP servers.
+4. **Voice and behavior.** Skills are written for the agent, in the imperative. They must stay plainspoken, label each finding **Blocking**, **Important**, or **Suggestion**, limit noise, review against the team's own conventions, and only comment. They never push code, open PRs, or approve merges.
+5. **A new skill** needs its own folder under `skills/`, a row in the README skills table, an entry in `CHANGELOG.md`, and a sync run.
+
+## Versioning
+
+The project uses semantic versioning. The single source of truth is `version` in `.claude-plugin/plugin.json`. Do not add a version to `marketplace.json` or elsewhere, so the two can't disagree.
+
+Claude users only receive updates when that version changes, so bump it whenever a skill or the plugin manifest changes:
+
+- **Patch** (0.2.0 to 0.2.1): wording fixes and clarifications that don't change what a skill checks.
+- **Minor** (0.2.0 to 0.3.0): a new skill, new checks, or new supported tools or scripts.
+- **Major** (0.x to 1.0.0): renamed or removed skills, or changed output formats people may rely on.
+
+Each bump also needs a `CHANGELOG.md` entry dated in the release, under the new version. Docs-only changes (README, this file) don't need a bump.
+
+## Documentation
+
+- Keep the README accurate for all three tools. If you change an install path, a script option, or a skill's behavior, update the README in the same change.
+- Don't claim something works unless it was run. Say what was tested and what wasn't, in PR descriptions and in the README.
+
+## Scripts
+
+- Shell scripts use `#!/usr/bin/env bash` with `set -euo pipefail`.
+- Test script changes in temporary folders, not in your real home directory or projects: use a temp `HOME` and `--project-dir` pointing at a temp folder.
+
+## Git and PRs
+
+- Work on a branch and open a pull request to `main`. Don't push directly to `main`.
+- Write commit messages that say what changed and why. One topic per PR.
+- Never commit secrets, tokens, or personal data.

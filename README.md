@@ -226,7 +226,13 @@ They only comment. They never push code, open PRs, or approve a merge: that stay
 
 ## Contributing
 
-`skills/` is the source of truth. After editing a skill, run `scripts/sync-agent-skills.sh` to refresh the `.opencode/skills/` and `.gemini/skills/` copies, and commit them together. If you change a skill, also bump `version` in `.claude-plugin/plugin.json` so Claude users receive the update.
+Read [AGENTS.md](AGENTS.md) first: it has the rules for editing skills, the layout, and the pull request conventions.
+
+In short: edit only `skills/`, run `scripts/sync-agent-skills.sh` and commit the regenerated copies with your change, and if a skill changes, bump `version` in `.claude-plugin/plugin.json` and add an entry to [CHANGELOG.md](CHANGELOG.md) so Claude users receive the update.
+
+## Versioning
+
+The project uses [semantic versioning](https://semver.org). The current version is in `.claude-plugin/plugin.json`, and what changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Notes
 
@@ -235,8 +241,11 @@ The review approach is inspired by the point of view of [droidfast.dev](https://
 ## Structure
 
 ```
+AGENTS.md            # instructions for agents and contributors
+CLAUDE.md            # symlink to AGENTS.md
+CHANGELOG.md         # release notes
 .claude-plugin/
-  plugin.json        # Claude plugin manifest
+  plugin.json        # Claude plugin manifest and project version
   marketplace.json   # lets this repo be added as a Claude marketplace
 skills/
   android-architecture-review/SKILL.md
