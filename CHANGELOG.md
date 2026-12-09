@@ -2,6 +2,12 @@
 
 All notable changes to this project are listed here, newest first. The project follows [semantic versioning](https://semver.org). The version lives in `.claude-plugin/plugin.json`.
 
+## 0.4.0
+
+- New agent `android-pr-reviewer`: a read-only reviewer that finds what changed, learns the team's rules, runs `android-pr-review`, and returns one combined review. It supports re-reviews that skip findings already fixed, answered, or muted. Shipped for Claude (`agents/`), OpenCode (`.opencode/agents/`), and Gemini CLI (`.gemini/agents/`).
+- `scripts/sync-agent-skills.sh` now also generates the OpenCode and Gemini CLI agent files from the Claude-format source.
+- `scripts/install-skills.sh` installs the agent along with the skills; `--no-agent` skips it.
+
 ## 0.3.0
 
 - New skill `android-pr-review`: runs the three specialist reviews and returns one combined, ranked review with counts and a merge verdict.
