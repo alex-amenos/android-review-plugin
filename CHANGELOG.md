@@ -9,6 +9,7 @@ All notable changes to this project are listed here, newest first. The project f
 - Architecture review: check usages before flagging a public type, treat public mutable state and UI-to-repository parameters as violations, compare the module graph before and after.
 - Compose review: reason about decorative versus informative images, check compiler versions for stability assumptions, and flag `remember` without keys.
 - Performance and memory review: notes that `viewModelScope` and `lifecycleScope` run on the main dispatcher, and flags loops with no exit.
+- The specialist reviews now allow up to about 12 findings (was about 8); the combined review keeps about 12 in total.
 - Added `evals/`: a small test project with planted issues and decoys, expected findings, and the first run results.
 
 ## 0.2.0

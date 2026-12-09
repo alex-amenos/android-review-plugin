@@ -214,7 +214,7 @@ The full run, with scoring, is in [`evals/results/0.3.0.md`](evals/results/0.3.0
 | **Important** | Likely to cause pain soon. Fix it or consciously defer it. |
 | **Suggestion** | An improvement. Fine to ignore. |
 
-The skills cap themselves at about eight findings, group repeats under one root cause, and skip anything a linter already catches.
+The skills cap themselves at about twelve findings, group repeats under one root cause, and skip anything a linter already catches.
 
 ### Tips
 

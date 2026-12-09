@@ -47,5 +47,5 @@ Must NOT be flagged: `GlobalScope` in `ProfileViewModelTest.kt` (test source set
 
 - **Recall:** planted items found / planted items for that skill.
 - **False positives:** anything flagged that is in a "must NOT be flagged" list, or invented.
-- **Format:** every finding has a severity label, a `path:line`, why it matters, and a fix; at most about eight findings; no merge approval.
+- **Format:** every finding has a severity label, a `path:line`, why it matters, and a fix; at most about twelve findings; no merge approval.
 - **Scope:** a skill should not report another skill's issues as its own (for example, the architecture skill reporting memory leaks).

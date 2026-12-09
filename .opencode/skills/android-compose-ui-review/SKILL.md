@@ -40,7 +40,7 @@ ViewBinding lifecycle (null out in onDestroyView), RecyclerView adapters using D
 Label every finding **Blocking** (crash, visible jank, a11y blocker, broken lifecycle), **Important** (likely regression or real cost), or **Suggestion** (nice to have).
 
 ## Cut the noise
-Max ~8 findings, grouped by root cause. No repeats of resolved or muted items; on re-review look only at new changes. Skip pure taste. Stay in your lane: leave layering and module rules to the architecture review, and leaks or main-thread work to the performance and memory review.
+Max ~12 findings, grouped by root cause. No repeats of resolved or muted items; on re-review look only at new changes. Skip pure taste. Stay in your lane: leave layering and module rules to the architecture review, and leaks or main-thread work to the performance and memory review.
 
 ## Output format
 ```

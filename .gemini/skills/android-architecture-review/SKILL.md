@@ -40,7 +40,7 @@ State the profile you inferred in 3-5 lines at the top so the author can correct
 - **Suggestion:** improvement; fine to ignore.
 
 ## Cut the noise
-- Max ~8 findings. Drop anything a linter or formatter already catches.
+- Max ~12 findings. Drop anything a linter or formatter already catches.
 - One finding per root cause, not per occurrence; list the other locations.
 - Do not repeat findings the author already resolved or a human already muted. On re-review, look only at new changes.
 - Do not comment on taste. If you're unsure it's a problem, say so (Likely) or leave it out.
