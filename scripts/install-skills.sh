@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs or updates the Android review skills, and the android-pr-reviewer agent, for OpenCode or Gemini CLI.
+# Installs or updates the Android review skills, and the droidlens-reviewer agent, for OpenCode or Gemini CLI.
 # Running it again replaces the installed copies, so it works as an updater too:
 #   git pull && ./scripts/install-skills.sh --tool opencode --scope user
 set -euo pipefail
@@ -12,7 +12,7 @@ Usage: scripts/install-skills.sh --tool <opencode|gemini> --scope <user|project>
   --scope        user:    install for every project on this machine.
                  project: install into one repository (default: current directory).
   --project-dir  Project to install into. Only used with --scope project.
-  --no-agent     Install only the skills, not the android-pr-reviewer agent.
+  --no-agent     Install only the skills, not the droidlens-reviewer agent.
   --dry-run      Show what would be copied without changing anything.
 
 Only the skills and the agent from this repository are replaced. Other skills

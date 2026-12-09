@@ -1,22 +1,26 @@
-# android-review-plugin
+<p align="center">
+  <img src="assets/droidlens.svg" width="128" height="128" alt="droidlens logo: a magnifying lens with code brackets and a check mark">
+</p>
+
+<h1 align="center">droidlens</h1>
 
 Agent skills for reviewing Android pull requests: architecture, Jetpack Compose UI, performance and memory, and security. The five skills use the open `SKILL.md` format, so they work with Claude, OpenCode, Gemini CLI, and other tools that read it.
 
-The skills review a pull request the way a plainspoken senior Android engineer would. They learn the team's own architecture instead of applying a generic style guide, label every finding as **blocking**, **important**, or **suggestion**, and keep noise low. They only comment: humans own the merge, and nothing here pushes code or approves a PR.
+The skills review a pull request the way a plainspoken senior Android engineer would. The `droidlens-` prefix keeps them easy to find next to other Android skills. They learn the team's own architecture instead of applying a generic style guide, label every finding as **blocking**, **important**, or **suggestion**, and keep noise low. They only comment: humans own the merge, and nothing here pushes code or approves a PR.
 
 ## Skills
 
 | Skill | What it checks |
 | --- | --- |
-| `android-pr-review` | Runs the four reviews below on a PR, branch, or module and returns one combined, ranked review: duplicates merged, at most about 15 findings, a test check, counts and a merge verdict. Start here. |
-| `android-architecture-review` | Layer boundaries, `api` vs `impl` module dependencies, UDF state and events, visibility, single source of truth, one-off events, process death. Builds an architecture profile from AGENTS.md and the Gradle module graph first. |
-| `android-compose-ui-review` | Compose stability, state hoisting, `remember` keys, lazy lists, lifecycle-aware flow collection, accessibility, theming. Also covers View-based code during migrations. |
-| `android-perf-memory-review` | Main-thread work, hot-path allocations, leaks, coroutine cancellation and cleanup, shared mutable state, Macrobenchmark and LeakCanary evidence. |
-| `android-security-review` | Hardcoded secrets, plaintext token storage, cleartext or unverified TLS, exported components, intent and deep link handling, WebView settings, SQL injection, release build flags. A code read, not a security audit. |
+| `droidlens-pr-review` | Runs the four reviews below on a PR, branch, or module and returns one combined, ranked review: duplicates merged, at most about 15 findings, a test check, counts and a merge verdict. Start here. |
+| `droidlens-architecture` | Layer boundaries, `api` vs `impl` module dependencies, UDF state and events, visibility, single source of truth, one-off events, process death. Builds an architecture profile from AGENTS.md and the Gradle module graph first. |
+| `droidlens-compose-ui` | Compose stability, state hoisting, `remember` keys, lazy lists, lifecycle-aware flow collection, accessibility, theming. Also covers View-based code during migrations. |
+| `droidlens-perf-memory` | Main-thread work, hot-path allocations, leaks, coroutine cancellation and cleanup, shared mutable state, Macrobenchmark and LeakCanary evidence. |
+| `droidlens-security` | Hardcoded secrets, plaintext token storage, cleartext or unverified TLS, exported components, intent and deep link handling, WebView settings, SQL injection, release build flags. A code read, not a security audit. |
 
 ## Agent
 
-`android-pr-reviewer` is a ready-made reviewer agent that uses the skills above. Where a skill is a set of instructions your agent loads when it fits, the agent is a separate reviewer you hand a pull request to. It reviews in its own context and returns one combined review, so a long review doesn't fill up your main conversation.
+`droidlens-reviewer` is a ready-made reviewer agent that uses the skills above. Where a skill is a set of instructions your agent loads when it fits, the agent is a separate reviewer you hand a pull request to. It reviews in its own context and returns one combined review, so a long review doesn't fill up your main conversation.
 
 It reviews the way [droidfast.dev](https://droidfast.dev/) describes its own approach, as an independent interpretation:
 
@@ -28,9 +32,9 @@ It reviews the way [droidfast.dev](https://droidfast.dev/) describes its own app
 
 | Tool | Where the agent lives | Name |
 | --- | --- | --- |
-| Claude (plugin) | `agents/android-pr-reviewer.md` | `android-review-plugin:android-pr-reviewer` |
-| OpenCode | `.opencode/agents/android-pr-reviewer.md` | `android-pr-reviewer` |
-| Gemini CLI | `.gemini/agents/android-pr-reviewer.md` | `android-pr-reviewer` |
+| Claude (plugin) | `agents/droidlens-reviewer.md` | `droidlens:droidlens-reviewer` |
+| OpenCode | `.opencode/agents/droidlens-reviewer.md` | `droidlens-reviewer` |
+| Gemini CLI | `.gemini/agents/droidlens-reviewer.md` | `droidlens-reviewer` |
 
 The agent works best with the skills installed next to it. Installing the plugin gives you both in Claude, and the install script below installs both for OpenCode and Gemini CLI.
 
@@ -62,7 +66,7 @@ For OpenCode and Gemini CLI, "installing" means copying the skill folders into t
 git clone https://github.com/alex-amenos/android-review-plugin
 ```
 
-You can copy the folders by hand, as shown in each section below, or let the install script do it. The script installs the skills and the `android-pr-reviewer` agent:
+You can copy the folders by hand, as shown in each section below, or let the install script do it. The script installs the skills and the `droidlens-reviewer` agent:
 
 ```bash
 cd android-review-plugin
@@ -78,7 +82,7 @@ Add this repository as a plugin marketplace once, then install the plugin at the
 
 ```
 /plugin marketplace add alex-amenos/android-review-plugin
-/plugin install android-review-plugin@android-review-plugin
+/plugin install droidlens@droidlens
 ```
 
 In a session, the install command opens the plugin's details and asks you to choose a scope:
@@ -91,12 +95,12 @@ From a shell you can pick the scope with a flag. User scope is the default:
 
 ```bash
 claude plugin marketplace add alex-amenos/android-review-plugin
-claude plugin install android-review-plugin@android-review-plugin --scope project
+claude plugin install droidlens@droidlens --scope project
 ```
 
 Committing a project-scope install enables the plugin for your teammates but doesn't download it to their machines. Each collaborator runs the `claude plugin install ... --scope project` command once per clone.
 
-The plugin includes the skills and the agent. In Claude the agent is named `android-review-plugin:android-pr-reviewer`. To use the agent without the plugin, copy `agents/android-pr-reviewer.md` into your project's `.claude/agents/` (project level) or `~/.claude/agents/` (user level), and install the skills too.
+The plugin includes the skills and the agent. In Claude the agent is named `droidlens:droidlens-reviewer`. To use the agent without the plugin, copy `agents/droidlens-reviewer.md` into your project's `.claude/agents/` (project level) or `~/.claude/agents/` (user level), and install the skills too.
 
 You can also download the packaged `.plugin` file and add it from the plugin settings in the Claude desktop app.
 
@@ -120,7 +124,7 @@ cp -R android-review-plugin/skills/* ~/.config/opencode/skills/
 
 OpenCode also reads `.claude/skills/` and `.agents/skills/` (and the `~/` equivalents), so a project that already uses one of those can put the skills there.
 
-The agent is a single file. Copy `.opencode/agents/android-pr-reviewer.md` from this repo to `.opencode/agents/` in your project (project level) or to `~/.config/opencode/agents/` (user level). The install script does this for you. Opening this repo itself in OpenCode picks up its own `.opencode/skills/` copy.
+The agent is a single file. Copy `.opencode/agents/droidlens-reviewer.md` from this repo to `.opencode/agents/` in your project (project level) or to `~/.config/opencode/agents/` (user level). The install script does this for you. Opening this repo itself in OpenCode picks up its own `.opencode/skills/` copy.
 
 ### Gemini CLI
 
@@ -145,7 +149,7 @@ gemini skills link android-review-plugin/skills
 
 Gemini CLI also reads the `.agents/skills/` alias.
 
-The agent is a single file. Copy `.gemini/agents/android-pr-reviewer.md` from this repo to `.gemini/agents/` in your project (project level) or to `~/.gemini/agents/` (user level). The install script does this for you. Run `/skills` in a session (or `gemini skills list` in a terminal) to check the skills were found. If they don't show up, check your Gemini CLI version's docs: agent skills have been described as an experimental feature that must be enabled in settings. Running `gemini` inside this repo picks up its own `.gemini/skills/` copy.
+The agent is a single file. Copy `.gemini/agents/droidlens-reviewer.md` from this repo to `.gemini/agents/` in your project (project level) or to `~/.gemini/agents/` (user level). The install script does this for you. Run `/skills` in a session (or `gemini skills list` in a terminal) to check the skills were found. If they don't show up, check your Gemini CLI version's docs: agent skills have been described as an experimental feature that must be enabled in settings. Running `gemini` inside this repo picks up its own `.gemini/skills/` copy.
 
 ### Other tools
 
@@ -160,8 +164,8 @@ Skills change over time, so update them from time to time. How depends on how yo
 Refresh the marketplace listing, then update the plugin:
 
 ```bash
-claude plugin marketplace update android-review-plugin
-claude plugin update android-review-plugin@android-review-plugin
+claude plugin marketplace update droidlens
+claude plugin update droidlens@droidlens
 ```
 
 Then run `/reload-plugins` in an open session, or start a new one. You can also open `/plugin`, go to the **Installed** tab, select the plugin and choose **Update now**.
@@ -184,6 +188,35 @@ If you linked the skills with `gemini skills link`, a `git pull` in your clone i
 
 If you copied the folders by hand, copy them again over the old ones. Delete the old folders first, so files that were removed upstream don't linger.
 
+### Upgrading from 0.x (renamed in 1.0.0)
+
+Version 1.0.0 renamed the plugin, the skills, and the agent. The checks and the output format did not change. The old names stop working until you switch:
+
+| Before (0.x) | Now (1.0.0) |
+| --- | --- |
+| plugin `android-review-plugin` | `droidlens` |
+| `android-pr-review` | `droidlens-pr-review` |
+| `android-architecture-review` | `droidlens-architecture` |
+| `android-compose-ui-review` | `droidlens-compose-ui` |
+| `android-perf-memory-review` | `droidlens-perf-memory` |
+| `android-security-review` (added in 0.5.0) | `droidlens-security` |
+| agent `android-pr-reviewer` | `droidlens-reviewer` |
+
+**Claude:** remove the old plugin and marketplace, then add them again under the new name:
+
+```bash
+claude plugin uninstall android-review-plugin@android-review-plugin
+claude plugin marketplace remove android-review-plugin
+claude plugin marketplace add alex-amenos/android-review-plugin
+claude plugin install droidlens@droidlens
+```
+
+Add `--scope project` (or `--scope local`) to the uninstall and install commands if that is where you installed it.
+
+**OpenCode and Gemini CLI:** delete the old folders (`android-pr-review`, `android-architecture-review`, `android-compose-ui-review`, `android-perf-memory-review`, and `android-security-review` if you have it) from your skills directory and the old `android-pr-reviewer.md` from your agents directory, then run the install script again. The script replaces files by name, so it does not remove the old ones.
+
+The GitHub repository is still named `android-review-plugin`, so the clone and `marketplace add` commands above keep that name for now.
+
 ### Checking what you have
 
 - **Claude:** `claude plugin list` shows the installed version and scope.
@@ -202,25 +235,25 @@ You don't have to name a skill. Each one has a description the agent matches aga
 
 | To review... | Ask something like | Skill used |
 | --- | --- | --- |
-| Layering and modules | "Review this PR for architecture issues." / "Does this change respect our module boundaries?" | `android-architecture-review` |
-| Compose or View UI | "Check the Compose changes in this branch." / "Any state hoisting or recomposition problems here?" | `android-compose-ui-review` |
-| Speed and leaks | "Look for leaks and main-thread work in this diff." / "Could this cause jank on scroll?" | `android-perf-memory-review` |
-| Security | "Check this diff for security problems." / "Is this deep link handled safely?" | `android-security-review` |
-| Everything | "Review this PR." / "Do a full Android review of this branch." | `android-pr-review` (runs the four above and merges the results) |
+| Layering and modules | "Review this PR for architecture issues." / "Does this change respect our module boundaries?" | `droidlens-architecture` |
+| Compose or View UI | "Check the Compose changes in this branch." / "Any state hoisting or recomposition problems here?" | `droidlens-compose-ui` |
+| Speed and leaks | "Look for leaks and main-thread work in this diff." / "Could this cause jank on scroll?" | `droidlens-perf-memory` |
+| Security | "Check this diff for security problems." / "Is this deep link handled safely?" | `droidlens-security` |
+| Everything | "Review this PR." / "Do a full Android review of this branch." | `droidlens-pr-review` (runs the four above and merges the results) |
 
 To pick a skill explicitly:
 
-- **Claude:** type `/` and choose it. Plugin skills are listed as `/<plugin>:<skill>`, so these appear as `/android-review-plugin:android-pr-review`, `/android-review-plugin:android-architecture-review` and so on.
-- **OpenCode:** name the skill in your prompt, for example "use the android-compose-ui-review skill on this diff". The agent loads skills with its `skill` tool.
+- **Claude:** type `/` and choose it. Plugin skills are listed as `/<plugin>:<skill>`, so these appear as `/droidlens:droidlens-pr-review`, `/droidlens:droidlens-architecture` and so on.
+- **OpenCode:** name the skill in your prompt, for example "use the droidlens-compose-ui skill on this diff". The agent loads skills with its `skill` tool.
 - **Gemini CLI:** name the skill in your prompt. The agent asks your permission before it activates a skill. Run `/skills` to see what's available.
 
 ### Using the agent
 
 Ask for it by name, or just ask for a review and let your tool pick it:
 
-- **Claude:** "Use the android-pr-reviewer agent on this PR." Claude may also delegate to it on its own when you ask for an Android review.
-- **OpenCode:** name `android-pr-reviewer` in your prompt. It is set up as a subagent that can't edit files.
-- **Gemini CLI:** start your prompt with `@android-pr-reviewer`, for example `@android-pr-reviewer review the changes in this branch`.
+- **Claude:** "Use the droidlens-reviewer agent on this PR." Claude may also delegate to it on its own when you ask for an Android review.
+- **OpenCode:** name `droidlens-reviewer` in your prompt. It is set up as a subagent that can't edit files.
+- **Gemini CLI:** start your prompt with `@droidlens-reviewer`, for example `@droidlens-reviewer review the changes in this branch`.
 
 For a re-review, give it the earlier review and tell it which findings you are ignoring on purpose. It reviews only what changed since then.
 
@@ -261,7 +294,7 @@ The skills cap themselves at about fifteen findings, group repeats under one roo
 - **Give it a diff.** For a PR or branch the skills review the changed lines and the code they affect, and report only problems the change introduces. Anything that was already there appears in a short "Pre-existing" note. Without a diff they review the path or project you point at.
 - **Review the right size.** A single PR or branch gives better results than "review the whole app".
 - **Re-reviews:** after you push fixes, ask for a re-review. The skills look only at the new changes and don't repeat findings you already resolved or dismissed. Tell the agent which findings you're ignoring on purpose.
-- **Give evidence for performance questions.** If your CI produces Macrobenchmark results or LeakCanary traces, share them. `android-perf-memory-review` uses them to back its findings. Without them it reasons from the code and says so.
+- **Give evidence for performance questions.** If your CI produces Macrobenchmark results or LeakCanary traces, share them. `droidlens-perf-memory` uses them to back its findings. Without them it reasons from the code and says so.
 - **Correct the inferred profile.** The architecture skill states the rules it inferred at the top. If one is wrong, say so and ask for a re-run.
 
 ### What the skills won't do
@@ -292,12 +325,15 @@ CHANGELOG.md         # release notes
   plugin.json        # Claude plugin manifest and project version
   marketplace.json   # lets this repo be added as a Claude marketplace
 agents/
-  android-pr-reviewer.md   # the reviewer agent, in Claude's format
+  droidlens-reviewer.md   # the reviewer agent, in Claude's format
 skills/
-  android-pr-review/SKILL.md
-  android-architecture-review/SKILL.md
-  android-compose-ui-review/SKILL.md
-  android-perf-memory-review/SKILL.md
+  droidlens-pr-review/SKILL.md
+  droidlens-architecture/SKILL.md
+  droidlens-compose-ui/SKILL.md
+  droidlens-perf-memory/SKILL.md
+  droidlens-security/SKILL.md
+assets/
+  droidlens.svg      # project icon
 .opencode/skills/    # copy of skills/ for OpenCode
 .opencode/agents/    # agent generated from agents/ for OpenCode
 .gemini/skills/      # copy of skills/ for Gemini CLI

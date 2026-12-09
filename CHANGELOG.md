@@ -2,6 +2,15 @@
 
 All notable changes to this project are listed here, newest first. The project follows [semantic versioning](https://semver.org). The version lives in `.claude-plugin/plugin.json`.
 
+## 1.0.0
+
+- **Renamed everything with a `droidlens-` prefix**, so the skills are easy to find and don't clash with other Android skills. The plugin is now `droidlens` (was `android-review-plugin`). Skills: `android-pr-review` is `droidlens-pr-review`, `android-architecture-review` is `droidlens-architecture`, `android-compose-ui-review` is `droidlens-compose-ui`, `android-perf-memory-review` is `droidlens-perf-memory`, `android-security-review` is `droidlens-security`. The agent `android-pr-reviewer` is `droidlens-reviewer`. Older entries below keep the names they had at the time.
+- This is a major version because names people may have installed or typed have changed. What the skills check and the output format are unchanged. The README has the steps to switch (Claude, OpenCode, Gemini CLI).
+- New project icon, `assets/droidlens.svg`, shown at the top of the README.
+- The README structure list now includes the security skill.
+- `AGENTS.md`: skill names must start with `droidlens-`.
+- The GitHub repository is still named `android-review-plugin`; links and clone commands keep that name until it is renamed.
+
 ## 0.5.0
 
 - New skill `android-security-review`: secrets, plaintext token storage, cleartext or unverified network traffic, weak cryptography, exported components, intent and deep link handling, WebView settings, SQL built from strings, and release build flags. It judges each issue by who can reach it, never prints a real secret, and says plainly that it is a code read, not a security audit.

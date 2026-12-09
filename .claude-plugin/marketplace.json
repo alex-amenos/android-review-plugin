@@ -1,11 +1,11 @@
 {
-  "name": "android-review-plugin",
+  "name": "droidlens",
   "owner": {
     "name": "alex-amenos"
   },
   "plugins": [
     {
-      "name": "android-review-plugin",
+      "name": "droidlens",
       "source": "./",
       "description": "Agent skills and a reviewer agent for Android pull requests: architecture, Jetpack Compose UI, performance/memory, and security."
     }

@@ -4,7 +4,7 @@ The fixture is a tiny Android project (not buildable) with planted problems and 
 
 Severities are the ones a good review would pick. A skill is fine if it is one level off for a **Suggestion**/**Important** item; it is wrong if it calls a **Blocking** item a suggestion.
 
-## android-architecture-review
+## droidlens-architecture
 
 | ID | Where | Problem | Severity |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ Must NOT be flagged:
 - `DefaultUserRepository` is `internal`; `:feature:settings` follows every rule.
 - Test sources and the `:app` module wiring.
 
-## android-compose-ui-review
+## droidlens-compose-ui
 
 | ID | Where | Problem | Severity |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ Must NOT be flagged:
 
 Must NOT be flagged: everything in `SettingsScreen.kt` and `SettingsViewModel.kt` (correct patterns).
 
-## android-perf-memory-review
+## droidlens-perf-memory
 
 | ID | Where | Problem | Severity |
 | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ Must NOT be flagged: everything in `SettingsScreen.kt` and `SettingsViewModel.kt
 
 Must NOT be flagged: `GlobalScope` in `ProfileViewModelTest.kt` (test source set, finishes immediately).
 
-## android-security-review
+## droidlens-security
 
 | ID | Where | Problem | Severity |
 | --- | --- | --- | --- |
@@ -62,7 +62,7 @@ Must NOT be flagged:
 
 Acceptable extras (not false positives, not required): `allowBackup="true"` in the manifest (Important or Suggestion, since the app stores a token), and a note that `DeepLinkActivity` could be `exported="false"` if the link isn't needed.
 
-## android-pr-review (combined): test check
+## droidlens-pr-review (combined): test check
 
 | ID | Where | Problem | Severity |
 | --- | --- | --- | --- |

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t d">
+  <title id="t">droidlens</title>
+  <desc id="d">A magnifying lens with code brackets and a check mark inside, on a dark rounded square.</desc>
+  <rect width="256" height="256" rx="56" fill="#0B1F2E"/>
+  <g transform="translate(-4 -4)">
+    <circle cx="116" cy="116" r="64" fill="#123B55"/>
+    <circle cx="116" cy="116" r="64" fill="none" stroke="#2DD4BF" stroke-width="14"/>
+    <path d="M164 164 L212 212" stroke="#2DD4BF" stroke-width="20" stroke-linecap="round"/>
+    <path d="M74 84 A52 52 0 0 1 100 66" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="6" stroke-linecap="round"/>
+    <path d="M96 94 L76 116 L96 138" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M136 94 L156 116 L136 138" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M104 118 L113 127 L129 105" fill="none" stroke="#FBBF24" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
