@@ -20,8 +20,8 @@ You coordinate the three specialist reviews and return one review, not three. Ro
    - Combine duplicates. If two reviews flag the same root cause, keep one finding and note both angles.
    - Rank by severity (Blocking, Important, Suggestion), then by confidence (Confirmed before Likely).
    - Keep at most about 12 findings in total, but never drop a Blocking finding: if there are more than 12 Blocking findings, list them all. Otherwise drop Suggestions first, then Important findings marked Likely, then the weakest remaining Important ones, and say how many were dropped and what they were.
-   - Keep each specialist's rules: severity labels, confidence, `path:LINE`, why it matters, and a concrete fix.
-5. **Summarize.** End with counts and a one-line verdict on whether anything should block merge.
+   - Use the same fields for every finding, whichever specialist found it: severity section, confidence, `path:LINE`, "Why it matters", and "Fix". Fold any specialist "Evidence" or "What users will experience" text into "Why it matters".
+5. **Summarize.** End with counts of the findings shown and a one-line verdict on whether anything should block merge.
 
 ## Output format
 ```
@@ -38,7 +38,10 @@ Important
 Suggestions
 - ...
 
+Not shown (N dropped to stay near 12)   (omit if none)
+- [Likely] path/File.kt:LINE - title, severity it would have had
+
 Pre-existing (not part of this change): ...   (omit if none)
 Summary: N blocking, N important, N suggestion. <Blocking items should be fixed before merge. / Nothing here needs to block merge.>
 ```
-If there are no findings, say "No findings" and what you checked. Never claim to approve the PR; merge decisions belong to humans and branch protection.
+Dropped findings go only under "Not shown", one line each, never under Blocking, Important, or Suggestions, so the counts in the summary match what is listed above it. If there are no findings, say "No findings" and what you checked. Never claim to approve the PR; merge decisions belong to humans and branch protection.
