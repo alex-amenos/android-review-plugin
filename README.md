@@ -63,13 +63,13 @@ Every tool can use the skills at two levels:
 For OpenCode and Gemini CLI, "installing" means copying the skill folders into the right directory. Clone this repo first:
 
 ```bash
-git clone https://github.com/alex-amenos/android-review-plugin
+git clone https://github.com/alex-amenos/droidlens
 ```
 
 You can copy the folders by hand, as shown in each section below, or let the install script do it. The script installs the skills and the `droidlens-reviewer` agent:
 
 ```bash
-cd android-review-plugin
+cd droidlens
 ./scripts/install-skills.sh --tool opencode --scope user        # or: --tool gemini
 ./scripts/install-skills.sh --tool opencode --scope project --project-dir ../your-android-project
 ```
@@ -81,7 +81,7 @@ Add `--no-agent` to install only the skills, `--dry-run` to see what it would co
 Add this repository as a plugin marketplace once, then install the plugin at the scope you want.
 
 ```
-/plugin marketplace add alex-amenos/android-review-plugin
+/plugin marketplace add alex-amenos/droidlens
 /plugin install droidlens@droidlens
 ```
 
@@ -94,7 +94,7 @@ In a session, the install command opens the plugin's details and asks you to cho
 From a shell you can pick the scope with a flag. User scope is the default:
 
 ```bash
-claude plugin marketplace add alex-amenos/android-review-plugin
+claude plugin marketplace add alex-amenos/droidlens
 claude plugin install droidlens@droidlens --scope project
 ```
 
@@ -112,14 +112,14 @@ You can also download the packaged `.plugin` file and add it from the plugin set
 
 ```bash
 mkdir -p your-android-project/.opencode/skills
-cp -R android-review-plugin/skills/* your-android-project/.opencode/skills/
+cp -R droidlens/skills/* your-android-project/.opencode/skills/
 ```
 
 **User level.** Copy them to your global config so every project gets them:
 
 ```bash
 mkdir -p ~/.config/opencode/skills
-cp -R android-review-plugin/skills/* ~/.config/opencode/skills/
+cp -R droidlens/skills/* ~/.config/opencode/skills/
 ```
 
 OpenCode also reads `.claude/skills/` and `.agents/skills/` (and the `~/` equivalents), so a project that already uses one of those can put the skills there.
@@ -134,17 +134,17 @@ The agent is a single file. Copy `.opencode/agents/droidlens-reviewer.md` from t
 
 ```bash
 mkdir -p your-android-project/.gemini/skills
-cp -R android-review-plugin/skills/* your-android-project/.gemini/skills/
+cp -R droidlens/skills/* your-android-project/.gemini/skills/
 ```
 
 **User level.** Copy them to your home folder, or symlink the whole folder with Gemini CLI's link command:
 
 ```bash
 mkdir -p ~/.gemini/skills
-cp -R android-review-plugin/skills/* ~/.gemini/skills/
+cp -R droidlens/skills/* ~/.gemini/skills/
 
 # or, to keep them linked to your clone:
-gemini skills link android-review-plugin/skills
+gemini skills link droidlens/skills
 ```
 
 Gemini CLI also reads the `.agents/skills/` alias.
@@ -179,7 +179,7 @@ Updates are picked up when the plugin's `version` in `.claude-plugin/plugin.json
 Pull the latest changes in your clone, then run the install script again with the same options you used before. It replaces the installed copies of these skills and of the agent, and leaves any other skills and agents alone:
 
 ```bash
-cd android-review-plugin
+cd droidlens
 git pull
 ./scripts/install-skills.sh --tool opencode --scope user
 ```
@@ -207,7 +207,7 @@ Version 1.0.0 renamed the plugin, the skills, and the agent. The checks and the 
 ```bash
 claude plugin uninstall android-review-plugin@android-review-plugin
 claude plugin marketplace remove android-review-plugin
-claude plugin marketplace add alex-amenos/android-review-plugin
+claude plugin marketplace add alex-amenos/droidlens
 claude plugin install droidlens@droidlens
 ```
 
@@ -215,7 +215,7 @@ Add `--scope project` (or `--scope local`) to the uninstall and install commands
 
 **OpenCode and Gemini CLI:** delete the old folders (`android-pr-review`, `android-architecture-review`, `android-compose-ui-review`, `android-perf-memory-review`, and `android-security-review` if you have it) from your skills directory and the old `android-pr-reviewer.md` from your agents directory, then run the install script again. The script replaces files by name, so it does not remove the old ones.
 
-The GitHub repository is still named `android-review-plugin`, so the clone and `marketplace add` commands above keep that name for now.
+The GitHub repository was also renamed, from `android-review-plugin` to `droidlens`. GitHub redirects the old address, so existing clones keep working; to point one at the new address, run `git remote set-url origin https://github.com/alex-amenos/droidlens`.
 
 ### Checking what you have
 
