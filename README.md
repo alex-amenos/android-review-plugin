@@ -40,6 +40,16 @@ For OpenCode and Gemini CLI, "installing" means copying the skill folders into t
 git clone https://github.com/alex-amenos/android-review-plugin
 ```
 
+You can copy the folders by hand, as shown in each section below, or let the install script do it:
+
+```bash
+cd android-review-plugin
+./scripts/install-skills.sh --tool opencode --scope user        # or: --tool gemini
+./scripts/install-skills.sh --tool opencode --scope project --project-dir ../your-android-project
+```
+
+Add `--dry-run` to see what it would copy, and `--help` for all options.
+
 ### Claude
 
 Add this repository as a plugin marketplace once, then install the plugin at the scope you want.
@@ -113,6 +123,45 @@ Gemini CLI also reads the `.agents/skills/` alias. Run `/skills` in a session (o
 
 Any tool that reads `SKILL.md` folders can use the contents of `skills/` directly. Copy the folders to wherever that tool looks for project or user skills.
 
+## Updating
+
+Skills change over time, so update them from time to time. How depends on how you installed them.
+
+### Claude
+
+Refresh the marketplace listing, then update the plugin:
+
+```bash
+claude plugin marketplace update android-review-plugin
+claude plugin update android-review-plugin@android-review-plugin
+```
+
+Then run `/reload-plugins` in an open session, or start a new one. You can also open `/plugin`, go to the **Installed** tab, select the plugin and choose **Update now**.
+
+Auto-update is off by default for marketplaces that aren't Anthropic's. To turn it on, run `/plugin`, open the **Marketplaces** tab, select this marketplace and turn auto-update on.
+
+Updates are picked up when the plugin's `version` in `.claude-plugin/plugin.json` changes. If you are maintaining a fork, bump it with every change to a skill.
+
+### OpenCode and Gemini CLI
+
+Pull the latest changes in your clone, then run the install script again with the same options you used before. It replaces the installed copies of these skills and leaves any other skills in that folder alone:
+
+```bash
+cd android-review-plugin
+git pull
+./scripts/install-skills.sh --tool opencode --scope user
+```
+
+If you linked the skills with `gemini skills link`, a `git pull` in your clone is enough, because the link points at your copy.
+
+If you copied the folders by hand, copy them again over the old ones. Delete the old folders first, so files that were removed upstream don't linger.
+
+### Checking what you have
+
+- **Claude:** `claude plugin list` shows the installed version and scope.
+- **OpenCode:** the skills appear in the agent's list of available skills; ask it which skills it can use.
+- **Gemini CLI:** run `/skills`, or `gemini skills list` in a terminal.
+
 ## Usage
 
 ### What you need
@@ -177,7 +226,7 @@ They only comment. They never push code, open PRs, or approve a merge: that stay
 
 ## Contributing
 
-`skills/` is the source of truth. After editing a skill, run `scripts/sync-agent-skills.sh` to refresh the `.opencode/skills/` and `.gemini/skills/` copies, and commit them together.
+`skills/` is the source of truth. After editing a skill, run `scripts/sync-agent-skills.sh` to refresh the `.opencode/skills/` and `.gemini/skills/` copies, and commit them together. If you change a skill, also bump `version` in `.claude-plugin/plugin.json` so Claude users receive the update.
 
 ## Notes
 
@@ -196,5 +245,6 @@ skills/
 .opencode/skills/    # copy of skills/ for OpenCode
 .gemini/skills/      # copy of skills/ for Gemini CLI
 scripts/
-  sync-agent-skills.sh
+  install-skills.sh      # install or update the skills for OpenCode or Gemini CLI
+  sync-agent-skills.sh   # refresh the in-repo copies after editing skills/
 ```
