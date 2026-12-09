@@ -46,7 +46,7 @@ If the team's rules conflict with the checklist below, the team's rules win.
 - **Suggestion:** hardening that isn't tied to a concrete attack: explicit `exported="false"`, an unused permission, pinning where the team hasn't asked for it.
 
 ## Cut the noise
-- Max ~12 findings, one per root cause; list the other locations.
+- Max ~15 findings, one per root cause; list the other locations.
 - Drop what Android Lint or the team's scanner already reports. Don't repeat findings the author already resolved or a human already muted. On re-review, look only at new changes.
 - Don't flag theoretical risks with no path from outside the app. If you're unsure it can be reached, say so (Likely) or leave it out.
 - Stay in your lane: leave module rules to the architecture review, Compose idioms to the UI review, and leaks or slow code to the performance and memory review.

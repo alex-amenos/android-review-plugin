@@ -8,7 +8,7 @@ The skills review a pull request the way a plainspoken senior Android engineer w
 
 | Skill | What it checks |
 | --- | --- |
-| `android-pr-review` | Runs the four reviews below on a PR, branch, or module and returns one combined, ranked review: duplicates merged, at most about 12 findings, a test check, counts and a merge verdict. Start here. |
+| `android-pr-review` | Runs the four reviews below on a PR, branch, or module and returns one combined, ranked review: duplicates merged, at most about 15 findings, a test check, counts and a merge verdict. Start here. |
 | `android-architecture-review` | Layer boundaries, `api` vs `impl` module dependencies, UDF state and events, visibility, single source of truth, one-off events, process death. Builds an architecture profile from AGENTS.md and the Gradle module graph first. |
 | `android-compose-ui-review` | Compose stability, state hoisting, `remember` keys, lazy lists, lifecycle-aware flow collection, accessibility, theming. Also covers View-based code during migrations. |
 | `android-perf-memory-review` | Main-thread work, hot-path allocations, leaks, coroutine cancellation and cleanup, shared mutable state, Macrobenchmark and LeakCanary evidence. |
@@ -254,7 +254,7 @@ The full run, with scoring, is in [`evals/results/0.3.0.md`](evals/results/0.3.0
 | **Important** | Likely to cause pain soon. Fix it or consciously defer it. |
 | **Suggestion** | An improvement. Fine to ignore. |
 
-The skills cap themselves at about twelve findings, group repeats under one root cause, and skip anything a linter already catches.
+The skills cap themselves at about fifteen findings, group repeats under one root cause, and skip anything a linter already catches.
 
 ### Tips
 

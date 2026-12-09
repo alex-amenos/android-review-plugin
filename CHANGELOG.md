@@ -9,6 +9,7 @@ All notable changes to this project are listed here, newest first. The project f
 - `android-pr-review` checks the tests: it learns how the team tests and reports one finding when new or changed logic has no test while its siblings do. It also names the pre-merge checks listed in AGENTS.md or the README and says whether it ran them.
 - Performance and memory review: flags a swallowed `CancellationException`, hardcoded dispatchers when the team injects them, and shared mutable state written from several coroutines.
 - Architecture review: flags two owners of the same data, one-off events that replay, large navigation arguments, state lost on process death, and code that throws where the team returns typed results.
+- The finding cap is raised from about 12 to about 15, for the specialist reviews and the combined review, because four reviews and a test check now share it. The combined review still never drops a Blocking finding.
 - The reviewer agent now mentions security in its description and body.
 - Evals: the fixture gains planted security, cancellation, and one-off event issues, with decoys (the launcher activity, a fake test token). `expected.md` is updated and the run notes are in `evals/results/0.5.0.md`.
 

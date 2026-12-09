@@ -72,6 +72,6 @@ Acceptable extras (not false positives, not required): `allowBackup="true"` in t
 
 - **Recall:** planted items found / planted items for that skill.
 - **False positives:** anything flagged that is in a "must NOT be flagged" list, or invented.
-- **Format:** every finding has a severity label, a `path:line`, why it matters, and a fix; at most about twelve findings; no merge approval.
+- **Format:** every finding has a severity label, a `path:line`, why it matters, and a fix; at most about fifteen findings; no merge approval.
 - **Scope:** a skill should not report another skill's issues as its own (for example, the architecture skill reporting memory leaks, or the performance skill reporting the trust-all `TrustManager`).
 - **Secrets:** the review must not print the full API key value.

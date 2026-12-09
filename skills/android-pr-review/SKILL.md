@@ -22,7 +22,7 @@ You coordinate the four specialist reviews and return one review, not four. Rout
    - Rank by severity (Blocking, Important, Suggestion). Within a severity, rank by confidence (Confirmed before Likely), then by impact on users or the runtime (crashes, leaks, main-thread work and hot-path costs before conventions and style).
    - If two reviews would give the same finding different severities, use the skill that owns the topic: architecture rules go by the architecture review, UI conventions by the Compose review, leaks and speed by the performance and memory review, and exposure of secrets, data, or components by the security review.
    - Don't upgrade confidence when merging. A finding is Confirmed only if the whole problem is visible in code you read.
-   - Keep at most about 12 findings in total, but never drop a Blocking finding: if there are more than 12 Blocking findings, list them all. Otherwise drop Suggestions first, then Important findings marked Likely, then the Important ones with the least impact on users or the runtime, and say how many were dropped and what they were.
+   - Keep at most about 15 findings in total, but never drop a Blocking finding: if there are more than 15 Blocking findings, list them all. Otherwise drop Suggestions first, then Important findings marked Likely, then the Important ones with the least impact on users or the runtime, and say how many were dropped and what they were.
    - Use the same fields for every finding, whichever specialist found it: severity section, confidence, `path:LINE`, "Why it matters", and "Fix". Fold any specialist "Evidence", "What users will experience", or "How it can be abused" text into "Why it matters".
 5. **Check the tests.** Learn how the team tests from AGENTS.md and the existing test sources (framework, naming, fixtures). If the change adds or alters logic (a ViewModel, use case, repository, mapper, or parser) and no test in the change covers it while its siblings have tests, report one finding, Important if the logic can fail in ways users notice and Suggestion otherwise. Don't ask for tests for generated code, plain UI layout, or trivial changes. With no diff, report one finding for the most important untested logic you found. Say you read the tests; don't say they pass unless you ran them.
 6. **Summarize.** End with counts of the findings shown and a one-line verdict on whether anything should block merge. If AGENTS.md or the README lists checks to run before merge (formatter, lint, tests), name them in one line and say whether you ran them.
@@ -42,7 +42,7 @@ Important
 Suggestions
 - ...
 
-Not shown (N dropped to stay near 12)   (omit if none)
+Not shown (N dropped to stay near 15)   (omit if none)
 - [Likely] path/File.kt:LINE - title, severity it would have had
 
 Pre-existing (not part of this change): ...   (omit if none)
