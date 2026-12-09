@@ -23,6 +23,22 @@ Add this repository as a plugin marketplace, then install the plugin:
 
 You can also download the packaged `.plugin` file and add it from the plugin settings in the Claude desktop app.
 
+## Use with OpenCode
+
+[OpenCode](https://opencode.ai) reads the same `SKILL.md` format, so the skills work there unchanged. A copy lives in `.opencode/skills/`, so opening this repo in OpenCode picks them up.
+
+To use them in your own Android project, copy the skill folders into it:
+
+```bash
+git clone https://github.com/alex-amenos/android-review-plugin
+mkdir -p your-android-project/.opencode/skills
+cp -R android-review-plugin/skills/* your-android-project/.opencode/skills/
+```
+
+To make them available in every project, copy them to `~/.config/opencode/skills/` instead. OpenCode also reads `.claude/skills/` and `.agents/skills/`, so a project that already uses one of those can use it.
+
+`skills/` is the source of truth. After editing a skill, run `scripts/sync-opencode-skills.sh` to refresh the `.opencode/skills/` copy.
+
 ## Usage
 
 Ask Claude to review a diff or PR, for example:
@@ -45,4 +61,7 @@ skills/
   android-architecture-review/SKILL.md
   android-compose-ui-review/SKILL.md
   android-perf-memory-review/SKILL.md
+.opencode/skills/    # copy of skills/ for OpenCode
+scripts/
+  sync-opencode-skills.sh
 ```
