@@ -1,0 +1,13 @@
+{
+  "name": "android-review-plugin",
+  "owner": {
+    "name": "alex-amenos"
+  },
+  "plugins": [
+    {
+      "name": "android-review-plugin",
+      "source": "./",
+      "description": "Claude skills for reviewing Android pull requests: architecture, Jetpack Compose UI, and performance/memory."
+    }
+  ]
+}
