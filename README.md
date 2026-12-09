@@ -1,2 +1,200 @@
 # android-review-plugin
-Claude skills and plugin for Android PR review: architecture, Compose UI, performance and memory.
+
+Agent skills for reviewing Android pull requests: architecture, Jetpack Compose UI, and performance and memory. They use the open `SKILL.md` format, so they work with Claude, OpenCode, Gemini CLI, and other tools that read it.
+
+The skills review a pull request the way a plainspoken senior Android engineer would. They learn the team's own architecture instead of applying a generic style guide, label every finding as **blocking**, **important**, or **suggestion**, and keep noise low. They only comment: humans own the merge, and nothing here pushes code or approves a PR.
+
+## Skills
+
+| Skill | What it checks |
+| --- | --- |
+| `android-architecture-review` | Layer boundaries, `api` vs `impl` module dependencies, UDF state and events, visibility. Builds an architecture profile from AGENTS.md and the Gradle module graph first. |
+| `android-compose-ui-review` | Compose stability, state hoisting, `remember` keys, lazy lists, lifecycle-aware flow collection, accessibility, theming. Also covers View-based code during migrations. |
+| `android-perf-memory-review` | Main-thread work, hot-path allocations, leaks, coroutine and listener cleanup, Macrobenchmark and LeakCanary evidence. |
+
+## Supported tools
+
+| Tool | Where the skills live | Install |
+| --- | --- | --- |
+| Claude (plugin) | `skills/` | [Claude](#claude) |
+| OpenCode | `.opencode/skills/` | [OpenCode](#opencode) |
+| Gemini CLI | `.gemini/skills/` | [Gemini CLI](#gemini-cli) |
+
+Any other tool that reads `SKILL.md` folders can use the contents of `skills/` directly: copy the folders to wherever that tool looks for skills.
+
+## Install
+
+Every tool can use the skills at two levels:
+
+- **Project level:** only in one repository. Commit the skills to the repo and the whole team gets them.
+- **User level:** in every project on your machine. Nothing is committed, so it only affects you.
+
+| Level | Claude | OpenCode | Gemini CLI |
+| --- | --- | --- | --- |
+| Project | `claude plugin install ... --scope project` | `.opencode/skills/` | `.gemini/skills/` |
+| User | `claude plugin install ...` (default) | `~/.config/opencode/skills/` | `~/.gemini/skills/` |
+
+For OpenCode and Gemini CLI, "installing" means copying the skill folders into the right directory. Clone this repo first:
+
+```bash
+git clone https://github.com/alex-amenos/android-review-plugin
+```
+
+### Claude
+
+Add this repository as a plugin marketplace once, then install the plugin at the scope you want.
+
+```
+/plugin marketplace add alex-amenos/android-review-plugin
+/plugin install android-review-plugin@android-review-plugin
+```
+
+In a session, the install command opens the plugin's details and asks you to choose a scope:
+
+- **Install for you (user scope):** every project on this machine. Recorded in `~/.claude/settings.json`.
+- **Install for all collaborators on this repository (project scope):** recorded in `.claude/settings.json`, which you commit.
+- **Install for you, in this repo only (local scope):** recorded in `.claude/settings.local.json`.
+
+From a shell you can pick the scope with a flag. User scope is the default:
+
+```bash
+claude plugin marketplace add alex-amenos/android-review-plugin
+claude plugin install android-review-plugin@android-review-plugin --scope project
+```
+
+Committing a project-scope install enables the plugin for your teammates but doesn't download it to their machines. Each collaborator runs the `claude plugin install ... --scope project` command once per clone.
+
+You can also download the packaged `.plugin` file and add it from the plugin settings in the Claude desktop app.
+
+### OpenCode
+
+[OpenCode](https://opencode.ai) reads the same `SKILL.md` format, so the skills work there unchanged.
+
+**Project level.** Copy the skills into your Android project and commit them:
+
+```bash
+mkdir -p your-android-project/.opencode/skills
+cp -R android-review-plugin/skills/* your-android-project/.opencode/skills/
+```
+
+**User level.** Copy them to your global config so every project gets them:
+
+```bash
+mkdir -p ~/.config/opencode/skills
+cp -R android-review-plugin/skills/* ~/.config/opencode/skills/
+```
+
+OpenCode also reads `.claude/skills/` and `.agents/skills/` (and the `~/` equivalents), so a project that already uses one of those can put the skills there. Opening this repo itself in OpenCode picks up its own `.opencode/skills/` copy.
+
+### Gemini CLI
+
+[Gemini CLI](https://geminicli.com) also reads the `SKILL.md` format.
+
+**Project level (workspace skills).** Copy the skills into your Android project and commit them:
+
+```bash
+mkdir -p your-android-project/.gemini/skills
+cp -R android-review-plugin/skills/* your-android-project/.gemini/skills/
+```
+
+**User level.** Copy them to your home folder, or symlink the whole folder with Gemini CLI's link command:
+
+```bash
+mkdir -p ~/.gemini/skills
+cp -R android-review-plugin/skills/* ~/.gemini/skills/
+
+# or, to keep them linked to your clone:
+gemini skills link android-review-plugin/skills
+```
+
+Gemini CLI also reads the `.agents/skills/` alias. Run `/skills` in a session (or `gemini skills list` in a terminal) to check the skills were found. If they don't show up, check your Gemini CLI version's docs: agent skills have been described as an experimental feature that must be enabled in settings. Running `gemini` inside this repo picks up its own `.gemini/skills/` copy.
+
+### Other tools
+
+Any tool that reads `SKILL.md` folders can use the contents of `skills/` directly. Copy the folders to wherever that tool looks for project or user skills.
+
+## Usage
+
+### What you need
+
+Open your Android project in your agent and point it at the change you want reviewed: a branch, a diff, a PR, or specific files. The skills read the code around the change too, so run the agent from the project root. They work best when the repo has an `AGENTS.md` (or similar docs) describing its architecture, because each skill builds a picture of the team's own rules before judging anything.
+
+### Running a review
+
+You don't have to name a skill. Each one has a description the agent matches against your request, so asking in plain words is enough.
+
+| To review... | Ask something like | Skill used |
+| --- | --- | --- |
+| Layering and modules | "Review this PR for architecture issues." / "Does this change respect our module boundaries?" | `android-architecture-review` |
+| Compose or View UI | "Check the Compose changes in this branch." / "Any state hoisting or recomposition problems here?" | `android-compose-ui-review` |
+| Speed and leaks | "Look for leaks and main-thread work in this diff." / "Could this cause jank on scroll?" | `android-perf-memory-review` |
+| Everything | "Review this PR with all three Android review skills." | All three, one after another |
+
+To pick a skill explicitly:
+
+- **Claude:** type `/` and choose it. Plugin skills are listed as `/<plugin>:<skill>`, so these appear as `/android-review-plugin:android-architecture-review` and so on.
+- **OpenCode:** name the skill in your prompt, for example "use the android-compose-ui-review skill on this diff". The agent loads skills with its `skill` tool.
+- **Gemini CLI:** name the skill in your prompt. The agent asks your permission before it activates a skill. Run `/skills` to see what's available.
+
+### What you get back
+
+Each skill returns a short list of findings, most important first. Every finding has a severity, a location, a concrete reason, and a suggested fix. This example is illustrative:
+
+```
+Architecture profile (inferred): MVVM with UDF; feature modules depend on
+:core:data-api, never :core:data-impl; UI must not touch repositories.
+
+[Blocking] feature/profile/ProfileScreen.kt:42 - Composable calls the repository directly
+Why it matters: UI reaches into the data layer, which breaks the layer rule and makes the screen untestable without a database.
+Fix: expose the data through ProfileViewModel state and call the ViewModel from the screen.
+
+[Suggestion] core/network/ApiClient.kt:12 - Class is public but only used inside :core:network
+Why it matters: public surface invites other modules to depend on it.
+Fix: mark it `internal`.
+
+Looks good: state flows one way and the new module depends on the api module only.
+No other blocking items.
+```
+
+| Severity | Meaning |
+| --- | --- |
+| **Blocking** | Breaks a team rule or causes a costly problem: a definite leak, main-thread I/O, a layering violation that is hard to undo. |
+| **Important** | Likely to cause pain soon. Fix it or consciously defer it. |
+| **Suggestion** | An improvement. Fine to ignore. |
+
+The skills cap themselves at about eight findings, group repeats under one root cause, and skip anything a linter already catches.
+
+### Tips
+
+- **Review the right size.** A single PR or branch gives better results than "review the whole app".
+- **Re-reviews:** after you push fixes, ask for a re-review. The skills look only at the new changes and don't repeat findings you already resolved or dismissed. Tell the agent which findings you're ignoring on purpose.
+- **Give evidence for performance questions.** If your CI produces Macrobenchmark results or LeakCanary traces, share them. `android-perf-memory-review` uses them to back its findings. Without them it reasons from the code and says so.
+- **Correct the inferred profile.** The architecture skill states the rules it inferred at the top. If one is wrong, say so and ask for a re-run.
+
+### What the skills won't do
+
+They only comment. They never push code, open PRs, or approve a merge: that stays with your team and your branch protection rules. They also don't replace linters, tests, or a human reviewer's judgment on product decisions.
+
+## Contributing
+
+`skills/` is the source of truth. After editing a skill, run `scripts/sync-agent-skills.sh` to refresh the `.opencode/skills/` and `.gemini/skills/` copies, and commit them together.
+
+## Notes
+
+The review approach is inspired by the point of view of [droidfast.dev](https://droidfast.dev/), an AI code review product for Android pull requests. This project is an independent interpretation and is not affiliated with or endorsed by droidfast.dev.
+
+## Structure
+
+```
+.claude-plugin/
+  plugin.json        # Claude plugin manifest
+  marketplace.json   # lets this repo be added as a Claude marketplace
+skills/
+  android-architecture-review/SKILL.md
+  android-compose-ui-review/SKILL.md
+  android-perf-memory-review/SKILL.md
+.opencode/skills/    # copy of skills/ for OpenCode
+.gemini/skills/      # copy of skills/ for Gemini CLI
+scripts/
+  sync-agent-skills.sh
+```
