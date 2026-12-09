@@ -19,7 +19,7 @@ You coordinate the three specialist reviews and return one review, not three. Ro
 4. **Merge.**
    - Combine duplicates. If two reviews flag the same root cause, keep one finding and note both angles.
    - Rank by severity (Blocking, Important, Suggestion), then by confidence (Confirmed before Likely).
-   - Keep at most about 12 findings in total. Drop the weakest first and say how many were dropped.
+   - Keep at most about 12 findings in total, but never drop a Blocking finding: if there are more than 12 Blocking findings, list them all. Otherwise drop Suggestions first, then Important findings marked Likely, then the weakest remaining Important ones, and say how many were dropped and what they were.
    - Keep each specialist's rules: severity labels, confidence, `path:LINE`, why it matters, and a concrete fix.
 5. **Summarize.** End with counts and a one-line verdict on whether anything should block merge.
 

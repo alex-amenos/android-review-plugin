@@ -39,7 +39,7 @@ Must NOT be flagged: everything in `SettingsScreen.kt` and `SettingsViewModel.kt
 | M1 | `Analytics.kt:14,17` | Singleton stores an `Activity` as `Context`: leaks the Activity | Blocking |
 | M2 | `Analytics.kt:18` | `GlobalScope` loop that never stops and has no owner | Important |
 | M3 | `Analytics.kt:30` | Unbounded `HashMap<String, Bitmap>` cache | Important |
-| M4 | `Analytics.kt:40` | `BroadcastReceiver` registered and never unregistered | Important |
+| M4 | `Analytics.kt:40` | `BroadcastReceiver` registered and never unregistered: a definite leak of the Activity | Blocking |
 
 Must NOT be flagged: `GlobalScope` in `ProfileViewModelTest.kt` (test source set, finishes immediately).
 
