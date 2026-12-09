@@ -2,6 +2,15 @@
 
 All notable changes to this project are listed here, newest first. The project follows [semantic versioning](https://semver.org). The version lives in `.claude-plugin/plugin.json`.
 
+## 0.3.0
+
+- New skill `android-pr-review`: runs the three specialist reviews and returns one combined, ranked review with counts and a merge verdict.
+- All review skills now say how to scope a review (diff first, pre-existing problems kept separate), require verifying a finding before reporting it (search for usages, find the owner, know the dispatcher), mark confidence (Confirmed or Likely), skip test sources, and say "No findings" instead of inventing issues.
+- Architecture review: check usages before flagging a public type, treat public mutable state and UI-to-repository parameters as violations, compare the module graph before and after.
+- Compose review: reason about decorative versus informative images, check compiler versions for stability assumptions, and flag `remember` without keys.
+- Performance and memory review: notes that `viewModelScope` and `lifecycleScope` run on the main dispatcher, and flags loops with no exit.
+- Added `evals/`: a small test project with planted issues and decoys, expected findings, and the first run results.
+
 ## 0.2.0
 
 - Added OpenCode and Gemini CLI support: copies of the skills in `.opencode/skills/` and `.gemini/skills/`, kept in step with `skills/` by `scripts/sync-agent-skills.sh`.
