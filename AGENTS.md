@@ -4,7 +4,7 @@ Instructions for AI coding agents (and humans) working in this repository. `CLAU
 
 ## What this repo is
 
-Agent skills for reviewing Android pull requests: architecture, Jetpack Compose UI, and performance/memory. The skills use the open `SKILL.md` format and ship for Claude (as a plugin), OpenCode, and Gemini CLI. There is no application code and no build step; the product is Markdown and a few shell scripts.
+Agent skills, and a reviewer agent, for reviewing Android pull requests: architecture, Jetpack Compose UI, and performance/memory. The skills use the open `SKILL.md` format and ship for Claude (as a plugin), OpenCode, and Gemini CLI. There is no application code and no build step; the product is Markdown and a few shell scripts.
 
 The review approach is inspired by droidfast.dev. This project is independent. Never present it as affiliated with or endorsed by droidfast.dev, and never copy that site's text.
 
@@ -14,17 +14,18 @@ The review approach is inspired by droidfast.dev. This project is independent. N
 .claude-plugin/plugin.json      Claude plugin manifest. Holds the project version.
 .claude-plugin/marketplace.json Lets the repo be added as a Claude marketplace.
 skills/<name>/SKILL.md          Source of truth for every skill.
-.opencode/skills/               Generated copy of skills/ for OpenCode. Do not edit.
-.gemini/skills/                 Generated copy of skills/ for Gemini CLI. Do not edit.
-scripts/sync-agent-skills.sh    Regenerates the two copies above from skills/.
-scripts/install-skills.sh       Installs or updates the skills for OpenCode or Gemini CLI.
+agents/<name>.md                Source of truth for the reviewer agent, in Claude's format.
+.opencode/skills/, .opencode/agents/   Generated from skills/ and agents/ for OpenCode. Do not edit.
+.gemini/skills/, .gemini/agents/       Generated from skills/ and agents/ for Gemini CLI. Do not edit.
+scripts/sync-agent-skills.sh    Regenerates the four folders above.
+scripts/install-skills.sh       Installs or updates the skills and the agent for OpenCode or Gemini CLI.
 evals/                          Test project with planted issues (fixtures/), expected findings, and run results.
 CHANGELOG.md                    Release notes, newest first.
 ```
 
 ## Rules for changing skills
 
-1. **Edit only `skills/`.** Then run `./scripts/sync-agent-skills.sh` and commit the regenerated copies in the same commit. Check for drift with:
+1. **Edit only `skills/` and `agents/`.** Then run `./scripts/sync-agent-skills.sh` and commit the regenerated copies in the same commit. Check for drift with:
    ```bash
    ./scripts/sync-agent-skills.sh && git diff --exit-code
    ```
@@ -34,7 +35,8 @@ CHANGELOG.md                    Release notes, newest first.
 3. **Keep the skills tool-neutral.** Write instructions that work in any agent. Don't depend on Claude-only tools, slash commands, or MCP servers.
 4. **Voice and behavior.** Skills are written for the agent, in the imperative. They must stay plainspoken, label each finding **Blocking**, **Important**, or **Suggestion**, limit noise, review against the team's own conventions, and only comment. They never push code, open PRs, or approve merges.
 5. **Re-run the evals** after changing a skill: follow `evals/README.md`, compare with `evals/expected.md`, and save a new `evals/results/<version>.md`. Say in it whether the run was blind. Update `expected.md` if you change the fixture.
-6. **A new skill** needs its own folder under `skills/`, a row in the README skills table, an entry in `CHANGELOG.md`, and a sync run.
+6. **The agent** (`agents/android-pr-reviewer.md`) is the one place that uses tool-specific file formats. Edit only the Claude-format source: the sync script generates the OpenCode and Gemini CLI versions from its description and body, so keep the body free of tool-specific syntax and of `---` lines. Check the frontmatter formats against each tool's current docs before changing the script. The agent must stay read-only, never approve a merge, and defer to the `android-pr-review` skill for the review itself.
+7. **A new skill** needs its own folder under `skills/`, a row in the README skills table, an entry in `CHANGELOG.md`, and a sync run.
 
 ## Versioning
 
@@ -43,10 +45,10 @@ The project uses semantic versioning. The single source of truth is `version` in
 Claude users only receive updates when that version changes, so bump it whenever a skill or the plugin manifest changes:
 
 - **Patch** (0.2.0 to 0.2.1): wording fixes and clarifications that don't change what a skill checks.
-- **Minor** (0.2.0 to 0.3.0): a new skill, new checks, or new supported tools or scripts.
+- **Minor** (0.2.0 to 0.3.0): a new skill or agent, new checks, or new supported tools or scripts.
 - **Major** (0.x to 1.0.0): renamed or removed skills, or changed output formats people may rely on.
 
-Each bump also needs a `CHANGELOG.md` entry dated in the release, under the new version. Docs-only changes (README, this file) don't need a bump.
+Each bump also needs a `CHANGELOG.md` entry dated in the release, under the new version. Docs-only changes (README, this file) don't need a bump. Changing the agent's behavior does.
 
 ## Documentation
 

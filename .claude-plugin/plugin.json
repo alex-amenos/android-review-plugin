@@ -1,7 +1,7 @@
 {
   "name": "android-review-plugin",
-  "version": "0.3.0",
-  "description": "Agent skills for reviewing Android pull requests: architecture, Jetpack Compose UI, and performance/memory. Team-specific, severity-ranked, low-noise.",
+  "version": "0.4.0",
+  "description": "Agent skills and a reviewer agent for Android pull requests: architecture, Jetpack Compose UI, and performance/memory. Team-specific, severity-ranked, low-noise.",
   "author": {
     "name": "alex-amenos"
   },

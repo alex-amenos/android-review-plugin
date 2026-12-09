@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# Copies the skills in skills/ to the folders other agent tools read:
-#   .opencode/skills/  (OpenCode)
-#   .gemini/skills/    (Gemini CLI)
-# skills/ is the source of truth. Run this after editing any SKILL.md.
+# Copies the skills in skills/ and the agent in agents/ to the folders other agent tools read:
+#   .opencode/skills/ and .opencode/agents/  (OpenCode)
+#   .gemini/skills/   and .gemini/agents/    (Gemini CLI)
+# skills/ and agents/ are the source of truth. Run this after editing either.
+# agents/ uses Claude's file format. The OpenCode and Gemini CLI agent files are
+# generated from it: same description and same instructions, different frontmatter.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
+
 for target in .opencode/skills .gemini/skills; do
   rm -rf "$root/$target"
   mkdir -p "$root/$target"
@@ -13,4 +16,35 @@ for target in .opencode/skills .gemini/skills; do
     cp -R "$dir" "$root/$target/$name"
     echo "synced $name -> $target"
   done
+done
+
+rm -rf "$root/.opencode/agents" "$root/.gemini/agents"
+mkdir -p "$root/.opencode/agents" "$root/.gemini/agents"
+for src in "$root"/agents/*.md; do
+  file="$(basename "$src")"
+  name="${file%.md}"
+  description="$(sed -n 's/^description: //p' "$src" | head -n 1)"
+  body="$(awk 'c>=2{print} /^---$/{c++}' "$src")"
+
+  {
+    printf -- '---\n'
+    printf 'description: %s\n' "$description"
+    printf 'mode: subagent\n'
+    printf 'permissions:\n'
+    printf '  - action: edit\n    resource: "*"\n    effect: deny\n'
+    printf '  - action: skill\n    resource: "*"\n    effect: allow\n'
+    printf -- '---\n%s\n' "$body"
+  } > "$root/.opencode/agents/$file"
+
+  {
+    printf -- '---\n'
+    printf 'name: %s\n' "$name"
+    printf 'description: %s\n' "$description"
+    printf 'kind: local\n'
+    printf 'tools:\n  - read_file\n  - read_many_files\n  - grep_search\n  - run_shell_command\n'
+    printf 'temperature: 0.2\n'
+    printf -- '---\n%s\n' "$body"
+  } > "$root/.gemini/agents/$file"
+
+  echo "synced agent $name -> .opencode/agents, .gemini/agents"
 done

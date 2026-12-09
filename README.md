@@ -13,6 +13,26 @@ The skills review a pull request the way a plainspoken senior Android engineer w
 | `android-compose-ui-review` | Compose stability, state hoisting, `remember` keys, lazy lists, lifecycle-aware flow collection, accessibility, theming. Also covers View-based code during migrations. |
 | `android-perf-memory-review` | Main-thread work, hot-path allocations, leaks, coroutine and listener cleanup, Macrobenchmark and LeakCanary evidence. |
 
+## Agent
+
+`android-pr-reviewer` is a ready-made reviewer agent that uses the skills above. Where a skill is a set of instructions your agent loads when it fits, the agent is a separate reviewer you hand a pull request to. It reviews in its own context and returns one combined review, so a long review doesn't fill up your main conversation.
+
+It reviews the way [droidfast.dev](https://droidfast.dev/) describes its own approach, as an independent interpretation:
+
+- **One review, not four.** It covers architecture, Compose UI, performance, and memory, and merges them into a single ranked list.
+- **The team's rules first.** It learns your architecture from `AGENTS.md`, your docs, and the Gradle module graph before judging anything.
+- **Ranked and quiet.** Findings are labeled Blocking, Important, or Suggestion, and noise is cut.
+- **Incremental re-reviews.** Given an earlier review, it looks only at what changed and skips findings that were fixed, answered, or muted.
+- **Humans own the merge.** It never approves, pushes code, or opens pull requests.
+
+| Tool | Where the agent lives | Name |
+| --- | --- | --- |
+| Claude (plugin) | `agents/android-pr-reviewer.md` | `android-review-plugin:android-pr-reviewer` |
+| OpenCode | `.opencode/agents/android-pr-reviewer.md` | `android-pr-reviewer` |
+| Gemini CLI | `.gemini/agents/android-pr-reviewer.md` | `android-pr-reviewer` |
+
+The agent works best with the skills installed next to it. Installing the plugin gives you both in Claude, and the install script below installs both for OpenCode and Gemini CLI.
+
 ## Supported tools
 
 | Tool | Where the skills live | Install |
@@ -41,7 +61,7 @@ For OpenCode and Gemini CLI, "installing" means copying the skill folders into t
 git clone https://github.com/alex-amenos/android-review-plugin
 ```
 
-You can copy the folders by hand, as shown in each section below, or let the install script do it:
+You can copy the folders by hand, as shown in each section below, or let the install script do it. The script installs the skills and the `android-pr-reviewer` agent:
 
 ```bash
 cd android-review-plugin
@@ -49,7 +69,7 @@ cd android-review-plugin
 ./scripts/install-skills.sh --tool opencode --scope project --project-dir ../your-android-project
 ```
 
-Add `--dry-run` to see what it would copy, and `--help` for all options.
+Add `--no-agent` to install only the skills, `--dry-run` to see what it would copy, and `--help` for all options.
 
 ### Claude
 
@@ -75,6 +95,8 @@ claude plugin install android-review-plugin@android-review-plugin --scope projec
 
 Committing a project-scope install enables the plugin for your teammates but doesn't download it to their machines. Each collaborator runs the `claude plugin install ... --scope project` command once per clone.
 
+The plugin includes the skills and the agent. In Claude the agent is named `android-review-plugin:android-pr-reviewer`. To use the agent without the plugin, copy `agents/android-pr-reviewer.md` into your project's `.claude/agents/` (project level) or `~/.claude/agents/` (user level), and install the skills too.
+
 You can also download the packaged `.plugin` file and add it from the plugin settings in the Claude desktop app.
 
 ### OpenCode
@@ -95,7 +117,9 @@ mkdir -p ~/.config/opencode/skills
 cp -R android-review-plugin/skills/* ~/.config/opencode/skills/
 ```
 
-OpenCode also reads `.claude/skills/` and `.agents/skills/` (and the `~/` equivalents), so a project that already uses one of those can put the skills there. Opening this repo itself in OpenCode picks up its own `.opencode/skills/` copy.
+OpenCode also reads `.claude/skills/` and `.agents/skills/` (and the `~/` equivalents), so a project that already uses one of those can put the skills there.
+
+The agent is a single file. Copy `.opencode/agents/android-pr-reviewer.md` from this repo to `.opencode/agents/` in your project (project level) or to `~/.config/opencode/agents/` (user level). The install script does this for you. Opening this repo itself in OpenCode picks up its own `.opencode/skills/` copy.
 
 ### Gemini CLI
 
@@ -118,7 +142,9 @@ cp -R android-review-plugin/skills/* ~/.gemini/skills/
 gemini skills link android-review-plugin/skills
 ```
 
-Gemini CLI also reads the `.agents/skills/` alias. Run `/skills` in a session (or `gemini skills list` in a terminal) to check the skills were found. If they don't show up, check your Gemini CLI version's docs: agent skills have been described as an experimental feature that must be enabled in settings. Running `gemini` inside this repo picks up its own `.gemini/skills/` copy.
+Gemini CLI also reads the `.agents/skills/` alias.
+
+The agent is a single file. Copy `.gemini/agents/android-pr-reviewer.md` from this repo to `.gemini/agents/` in your project (project level) or to `~/.gemini/agents/` (user level). The install script does this for you. Run `/skills` in a session (or `gemini skills list` in a terminal) to check the skills were found. If they don't show up, check your Gemini CLI version's docs: agent skills have been described as an experimental feature that must be enabled in settings. Running `gemini` inside this repo picks up its own `.gemini/skills/` copy.
 
 ### Other tools
 
@@ -145,7 +171,7 @@ Updates are picked up when the plugin's `version` in `.claude-plugin/plugin.json
 
 ### OpenCode and Gemini CLI
 
-Pull the latest changes in your clone, then run the install script again with the same options you used before. It replaces the installed copies of these skills and leaves any other skills in that folder alone:
+Pull the latest changes in your clone, then run the install script again with the same options you used before. It replaces the installed copies of these skills and of the agent, and leaves any other skills and agents alone:
 
 ```bash
 cd android-review-plugin
@@ -185,6 +211,18 @@ To pick a skill explicitly:
 - **Claude:** type `/` and choose it. Plugin skills are listed as `/<plugin>:<skill>`, so these appear as `/android-review-plugin:android-pr-review`, `/android-review-plugin:android-architecture-review` and so on.
 - **OpenCode:** name the skill in your prompt, for example "use the android-compose-ui-review skill on this diff". The agent loads skills with its `skill` tool.
 - **Gemini CLI:** name the skill in your prompt. The agent asks your permission before it activates a skill. Run `/skills` to see what's available.
+
+### Using the agent
+
+Ask for it by name, or just ask for a review and let your tool pick it:
+
+- **Claude:** "Use the android-pr-reviewer agent on this PR." Claude may also delegate to it on its own when you ask for an Android review.
+- **OpenCode:** name `android-pr-reviewer` in your prompt. It is set up as a subagent that can't edit files.
+- **Gemini CLI:** start your prompt with `@android-pr-reviewer`, for example `@android-pr-reviewer review the changes in this branch`.
+
+For a re-review, give it the earlier review and tell it which findings you are ignoring on purpose. It reviews only what changed since then.
+
+The agent is read-only by design, but how strictly that is enforced depends on the tool. OpenCode denies file edits. Gemini CLI is limited to reading, searching, and running shell commands. In Claude the agent keeps the shell so it can run `git diff`, and a shell can write files, so that limit is the agent's instructions rather than the tool's.
 
 ### What you get back
 
@@ -251,15 +289,19 @@ CHANGELOG.md         # release notes
 .claude-plugin/
   plugin.json        # Claude plugin manifest and project version
   marketplace.json   # lets this repo be added as a Claude marketplace
+agents/
+  android-pr-reviewer.md   # the reviewer agent, in Claude's format
 skills/
   android-pr-review/SKILL.md
   android-architecture-review/SKILL.md
   android-compose-ui-review/SKILL.md
   android-perf-memory-review/SKILL.md
 .opencode/skills/    # copy of skills/ for OpenCode
+.opencode/agents/    # agent generated from agents/ for OpenCode
 .gemini/skills/      # copy of skills/ for Gemini CLI
+.gemini/agents/      # agent generated from agents/ for Gemini CLI
 evals/               # test project with planted issues, expected findings, results
 scripts/
-  install-skills.sh      # install or update the skills for OpenCode or Gemini CLI
-  sync-agent-skills.sh   # refresh the in-repo copies after editing skills/
+  install-skills.sh      # install or update the skills and agent for OpenCode or Gemini CLI
+  sync-agent-skills.sh   # refresh the in-repo copies after editing skills/ or agents/
 ```
