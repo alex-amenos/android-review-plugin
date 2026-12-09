@@ -37,7 +37,25 @@ cp -R android-review-plugin/skills/* your-android-project/.opencode/skills/
 
 To make them available in every project, copy them to `~/.config/opencode/skills/` instead. OpenCode also reads `.claude/skills/` and `.agents/skills/`, so a project that already uses one of those can use it.
 
-`skills/` is the source of truth. After editing a skill, run `scripts/sync-opencode-skills.sh` to refresh the `.opencode/skills/` copy.
+## Use with Gemini CLI
+
+[Gemini CLI](https://geminicli.com) also reads the `SKILL.md` format. A copy lives in `.gemini/skills/`, so running `gemini` inside this repo picks the skills up as workspace skills.
+
+To use them in your own Android project, copy the skill folders into it:
+
+```bash
+git clone https://github.com/alex-amenos/android-review-plugin
+mkdir -p your-android-project/.gemini/skills
+cp -R android-review-plugin/skills/* your-android-project/.gemini/skills/
+```
+
+To make them available in every project, copy them to `~/.gemini/skills/`, or run `gemini skills link android-review-plugin/skills` to symlink them there. Gemini CLI also reads the `.agents/skills/` alias.
+
+Run `/skills` in a session (or `gemini skills list` in a terminal) to check they were found. If they don't show up, check your Gemini CLI version's docs: agent skills have been described as an experimental feature that must be enabled in settings.
+
+## Keeping the copies in sync
+
+`skills/` is the source of truth. After editing a skill, run `scripts/sync-agent-skills.sh` to refresh the `.opencode/skills/` and `.gemini/skills/` copies.
 
 ## Usage
 
@@ -62,6 +80,7 @@ skills/
   android-compose-ui-review/SKILL.md
   android-perf-memory-review/SKILL.md
 .opencode/skills/    # copy of skills/ for OpenCode
+.gemini/skills/      # copy of skills/ for Gemini CLI
 scripts/
-  sync-opencode-skills.sh
+  sync-agent-skills.sh
 ```
