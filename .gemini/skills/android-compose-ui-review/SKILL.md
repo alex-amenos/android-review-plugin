@@ -40,7 +40,7 @@ ViewBinding lifecycle (null out in onDestroyView), RecyclerView adapters using D
 Label every finding **Blocking** (crash, visible jank, accessibility blocker, broken lifecycle), **Important** (likely regression or real cost), or **Suggestion** (nice to have). A missing `key` on a lazy list whose items can change, reorder, or be inserted is Important, because state and animations attach to the wrong rows. Breaking a UI convention the team wrote down (for example a hardcoded color where the team requires theme tokens) is Important, not Blocking, unless it also causes a crash, visible jank, or an accessibility blocker.
 
 ## Cut the noise
-Max ~12 findings, grouped by root cause. No repeats of resolved or muted items; on re-review look only at new changes. Skip pure taste. Stay in your lane: leave layering and module rules to the architecture review, and leaks or main-thread work to the performance and memory review.
+Max ~15 findings, grouped by root cause. No repeats of resolved or muted items; on re-review look only at new changes. Skip pure taste. Stay in your lane: leave layering and module rules to the architecture review, and leaks or main-thread work to the performance and memory review.
 
 ## Output format
 ```
