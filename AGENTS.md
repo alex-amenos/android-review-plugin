@@ -4,7 +4,7 @@ Instructions for AI coding agents (and humans) working in this repository. `CLAU
 
 ## What this repo is
 
-The project is called **droidlens**. Every skill and the agent start with `droidlens-`, so they are easy to find and don't clash with other Android skills. The GitHub repository is still named `android-review-plugin` until it is renamed.
+The project is called **droidlens**. Every skill and the agent start with `droidlens-`, so they are easy to find and don't clash with other Android skills. The GitHub repository is `alex-amenos/droidlens` (renamed from `android-review-plugin`).
 
 Agent skills, and a reviewer agent, for reviewing Android pull requests: architecture, Jetpack Compose UI, performance/memory, and security. The skills use the open `SKILL.md` format and ship for Claude (as a plugin), OpenCode, and Gemini CLI. There is no application code and no build step; the product is Markdown and a few shell scripts.
 

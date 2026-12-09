@@ -1,11 +1,11 @@
 {
   "name": "droidlens",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Agent skills and a reviewer agent for Android pull requests: architecture, Jetpack Compose UI, performance/memory, and security. Team-specific, severity-ranked, low-noise.",
   "author": {
     "name": "alex-amenos"
   },
-  "homepage": "https://github.com/alex-amenos/android-review-plugin",
-  "repository": "https://github.com/alex-amenos/android-review-plugin",
+  "homepage": "https://github.com/alex-amenos/droidlens",
+  "repository": "https://github.com/alex-amenos/droidlens",
   "keywords": ["android", "kotlin", "jetpack-compose", "code-review", "security"]
 }

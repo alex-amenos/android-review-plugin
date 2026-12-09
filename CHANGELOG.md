@@ -2,6 +2,10 @@
 
 All notable changes to this project are listed here, newest first. The project follows [semantic versioning](https://semver.org). The version lives in `.claude-plugin/plugin.json`.
 
+## 1.0.1
+
+- The GitHub repository was renamed from `android-review-plugin` to `droidlens`. The plugin manifest (`homepage`, `repository`), the README clone, `marketplace add`, and copy commands, and `AGENTS.md` now use the new address. Nothing about the skills or the agent changed. The old address redirects.
+
 ## 1.0.0
 
 - **Renamed everything with a `droidlens-` prefix**, so the skills are easy to find and don't clash with other Android skills. The plugin is now `droidlens` (was `android-review-plugin`). Skills: `android-pr-review` is `droidlens-pr-review`, `android-architecture-review` is `droidlens-architecture`, `android-compose-ui-review` is `droidlens-compose-ui`, `android-perf-memory-review` is `droidlens-perf-memory`, `android-security-review` is `droidlens-security`. The agent `android-pr-reviewer` is `droidlens-reviewer`. Older entries below keep the names they had at the time.
