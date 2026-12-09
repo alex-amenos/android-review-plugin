@@ -18,6 +18,7 @@ skills/<name>/SKILL.md          Source of truth for every skill.
 .gemini/skills/                 Generated copy of skills/ for Gemini CLI. Do not edit.
 scripts/sync-agent-skills.sh    Regenerates the two copies above from skills/.
 scripts/install-skills.sh       Installs or updates the skills for OpenCode or Gemini CLI.
+evals/                          Test project with planted issues (fixtures/), expected findings, and run results.
 CHANGELOG.md                    Release notes, newest first.
 ```
 
@@ -32,7 +33,8 @@ CHANGELOG.md                    Release notes, newest first.
    - `description` is 1 to 1024 characters and says when to use the skill, because the agent picks skills by it.
 3. **Keep the skills tool-neutral.** Write instructions that work in any agent. Don't depend on Claude-only tools, slash commands, or MCP servers.
 4. **Voice and behavior.** Skills are written for the agent, in the imperative. They must stay plainspoken, label each finding **Blocking**, **Important**, or **Suggestion**, limit noise, review against the team's own conventions, and only comment. They never push code, open PRs, or approve merges.
-5. **A new skill** needs its own folder under `skills/`, a row in the README skills table, an entry in `CHANGELOG.md`, and a sync run.
+5. **Re-run the evals** after changing a skill: follow `evals/README.md`, compare with `evals/expected.md`, and save a new `evals/results/<version>.md`. Say in it whether the run was blind. Update `expected.md` if you change the fixture.
+6. **A new skill** needs its own folder under `skills/`, a row in the README skills table, an entry in `CHANGELOG.md`, and a sync run.
 
 ## Versioning
 

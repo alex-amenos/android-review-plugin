@@ -1,6 +1,6 @@
 # android-review-plugin
 
-Agent skills for reviewing Android pull requests: architecture, Jetpack Compose UI, and performance and memory. They use the open `SKILL.md` format, so they work with Claude, OpenCode, Gemini CLI, and other tools that read it.
+Agent skills for reviewing Android pull requests: architecture, Jetpack Compose UI, and performance and memory. The four skills use the open `SKILL.md` format, so they work with Claude, OpenCode, Gemini CLI, and other tools that read it.
 
 The skills review a pull request the way a plainspoken senior Android engineer would. They learn the team's own architecture instead of applying a generic style guide, label every finding as **blocking**, **important**, or **suggestion**, and keep noise low. They only comment: humans own the merge, and nothing here pushes code or approves a PR.
 
@@ -8,6 +8,7 @@ The skills review a pull request the way a plainspoken senior Android engineer w
 
 | Skill | What it checks |
 | --- | --- |
+| `android-pr-review` | Runs the three reviews below on a PR, branch, or module and returns one combined, ranked review: duplicates merged, at most about 12 findings, counts and a merge verdict. Start here. |
 | `android-architecture-review` | Layer boundaries, `api` vs `impl` module dependencies, UDF state and events, visibility. Builds an architecture profile from AGENTS.md and the Gradle module graph first. |
 | `android-compose-ui-review` | Compose stability, state hoisting, `remember` keys, lazy lists, lifecycle-aware flow collection, accessibility, theming. Also covers View-based code during migrations. |
 | `android-perf-memory-review` | Main-thread work, hot-path allocations, leaks, coroutine and listener cleanup, Macrobenchmark and LeakCanary evidence. |
@@ -177,33 +178,35 @@ You don't have to name a skill. Each one has a description the agent matches aga
 | Layering and modules | "Review this PR for architecture issues." / "Does this change respect our module boundaries?" | `android-architecture-review` |
 | Compose or View UI | "Check the Compose changes in this branch." / "Any state hoisting or recomposition problems here?" | `android-compose-ui-review` |
 | Speed and leaks | "Look for leaks and main-thread work in this diff." / "Could this cause jank on scroll?" | `android-perf-memory-review` |
-| Everything | "Review this PR with all three Android review skills." | All three, one after another |
+| Everything | "Review this PR." / "Do a full Android review of this branch." | `android-pr-review` (runs the three above and merges the results) |
 
 To pick a skill explicitly:
 
-- **Claude:** type `/` and choose it. Plugin skills are listed as `/<plugin>:<skill>`, so these appear as `/android-review-plugin:android-architecture-review` and so on.
+- **Claude:** type `/` and choose it. Plugin skills are listed as `/<plugin>:<skill>`, so these appear as `/android-review-plugin:android-pr-review`, `/android-review-plugin:android-architecture-review` and so on.
 - **OpenCode:** name the skill in your prompt, for example "use the android-compose-ui-review skill on this diff". The agent loads skills with its `skill` tool.
 - **Gemini CLI:** name the skill in your prompt. The agent asks your permission before it activates a skill. Run `/skills` to see what's available.
 
 ### What you get back
 
-Each skill returns a short list of findings, most important first. Every finding has a severity, a location, a concrete reason, and a suggested fix. This example is illustrative:
+Each review returns a short list of findings, most important first. Every finding has a severity, a confidence (**Confirmed** if the reviewer saw the problem in the code, **Likely** if it depends on code it couldn't see), a location, a concrete reason, and a suggested fix. This example comes from the test project in `evals/`:
 
 ```
-Architecture profile (inferred): MVVM with UDF; feature modules depend on
-:core:data-api, never :core:data-impl; UI must not touch repositories.
+Scope reviewed: whole project (no diff available)   Reviews run: architecture, compose-ui, perf-memory   Skipped: none
 
-[Blocking] feature/profile/ProfileScreen.kt:42 - Composable calls the repository directly
-Why it matters: UI reaches into the data layer, which breaks the layer rule and makes the screen untestable without a database.
-Fix: expose the data through ProfileViewModel state and call the ViewModel from the screen.
+Blocking
+- [Confirmed] feature/profile/build.gradle.kts:5 - Feature module depends on :core:data-impl
+  Why it matters: the team rule is that features use :core:data-api only; depending on the implementation couples the feature to it and defeats the api/impl split.
+  Fix: remove the data-impl dependency; the app module wires the implementation.
 
-[Suggestion] core/network/ApiClient.kt:12 - Class is public but only used inside :core:network
-Why it matters: public surface invites other modules to depend on it.
-Fix: mark it `internal`.
+Important
+- [Confirmed] feature/profile/.../ProfileScreen.kt:19 - remember without a key
+  Why it matters: the sorted list isn't recomputed when `followers` changes, so the screen shows stale data.
+  Fix: remember(followers) { ... }.
 
-Looks good: state flows one way and the new module depends on the api module only.
-No other blocking items.
+Summary: 1 blocking, 1 important, 0 suggestions. Blocking items should be fixed before merge.
 ```
+
+The full run, with scoring, is in [`evals/results/0.3.0.md`](evals/results/0.3.0.md).
 
 | Severity | Meaning |
 | --- | --- |
@@ -211,10 +214,11 @@ No other blocking items.
 | **Important** | Likely to cause pain soon. Fix it or consciously defer it. |
 | **Suggestion** | An improvement. Fine to ignore. |
 
-The skills cap themselves at about eight findings, group repeats under one root cause, and skip anything a linter already catches.
+The skills cap themselves at about twelve findings, group repeats under one root cause, and skip anything a linter already catches.
 
 ### Tips
 
+- **Give it a diff.** For a PR or branch the skills review the changed lines and the code they affect, and report only problems the change introduces. Anything that was already there appears in a short "Pre-existing" note. Without a diff they review the path or project you point at.
 - **Review the right size.** A single PR or branch gives better results than "review the whole app".
 - **Re-reviews:** after you push fixes, ask for a re-review. The skills look only at the new changes and don't repeat findings you already resolved or dismissed. Tell the agent which findings you're ignoring on purpose.
 - **Give evidence for performance questions.** If your CI produces Macrobenchmark results or LeakCanary traces, share them. `android-perf-memory-review` uses them to back its findings. Without them it reasons from the code and says so.
@@ -228,7 +232,7 @@ They only comment. They never push code, open PRs, or approve a merge: that stay
 
 Read [AGENTS.md](AGENTS.md) first: it has the rules for editing skills, the layout, and the pull request conventions.
 
-In short: edit only `skills/`, run `scripts/sync-agent-skills.sh` and commit the regenerated copies with your change, and if a skill changes, bump `version` in `.claude-plugin/plugin.json` and add an entry to [CHANGELOG.md](CHANGELOG.md) so Claude users receive the update.
+In short: edit only `skills/`, re-run the checks in [`evals/`](evals/README.md), run `scripts/sync-agent-skills.sh` and commit the regenerated copies with your change, and if a skill changes, bump `version` in `.claude-plugin/plugin.json` and add an entry to [CHANGELOG.md](CHANGELOG.md) so Claude users receive the update.
 
 ## Versioning
 
@@ -248,11 +252,13 @@ CHANGELOG.md         # release notes
   plugin.json        # Claude plugin manifest and project version
   marketplace.json   # lets this repo be added as a Claude marketplace
 skills/
+  android-pr-review/SKILL.md
   android-architecture-review/SKILL.md
   android-compose-ui-review/SKILL.md
   android-perf-memory-review/SKILL.md
 .opencode/skills/    # copy of skills/ for OpenCode
 .gemini/skills/      # copy of skills/ for Gemini CLI
+evals/               # test project with planted issues, expected findings, results
 scripts/
   install-skills.sh      # install or update the skills for OpenCode or Gemini CLI
   sync-agent-skills.sh   # refresh the in-repo copies after editing skills/
