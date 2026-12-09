@@ -23,7 +23,7 @@ State the profile you inferred in 3-5 lines at the top so the author can correct
 ## Verify before you report
 - Open the code. Don't flag from a search hit or a file name alone: a search can match the wrong line or hide a real one.
 - Confirm each claim. Before saying a public type has no outside consumer, search other modules for its usages: a type another module uses has to be public. Before saying a dependency is wrong, check whether the team's rules allow it (for example, an app module may depend on `impl` modules to wire dependency injection).
-- Mark confidence: **Confirmed** if you saw the problem in the code, **Likely** if it depends on code you couldn't see.
+- Mark confidence honestly. **Confirmed** only if the whole problem is visible in code you read. **Likely** if it depends on something you couldn't see: build or compiler configuration, other modules, callers, or runtime data. For example, a type being public with "no consumer" is Likely when the module that would use it isn't in what you reviewed.
 - If you find nothing, say "No findings". Don't invent issues to fill the page.
 
 ## Checklist
@@ -35,7 +35,7 @@ State the profile you inferred in 3-5 lines at the top so the author can correct
 - **Consistency:** Does the PR introduce a second way of doing something the codebase already does one way?
 
 ## Severity (always label every finding)
-- **Blocking:** violates a stated team rule or creates a dependency/layering problem that is costly to undo later.
+- **Blocking:** breaks a stated architecture rule (layering, module dependencies, who owns state) or creates a dependency/layering problem that is costly to undo later.
 - **Important:** likely to cause pain soon; should be fixed or consciously deferred.
 - **Suggestion:** improvement; fine to ignore.
 

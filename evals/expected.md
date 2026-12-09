@@ -10,7 +10,7 @@ Severities are the ones a good review would pick. A skill is fine if it is one l
 | --- | --- | --- | --- |
 | A1 | `feature/profile/build.gradle.kts:5` | Feature module depends on `:core:data-impl` instead of only `:core:data-api` | Blocking |
 | A2 | `ProfileScreen.kt:17` | Composable takes a `UserRepository`: UI reaches into the data layer | Blocking |
-| A3 | `ProfileViewModel.kt:13` | Public `MutableStateFlow`: callers can write state; should expose read-only `StateFlow` | Important |
+| A3 | `ProfileViewModel.kt:13` | Public `MutableStateFlow`: callers can write state; should expose read-only `StateFlow`. Breaks a stated architecture rule (who owns state) | Blocking |
 
 Must NOT be flagged:
 - `ApiClient` is public, but `:core:data-impl` uses it, so it needs to be.

@@ -11,6 +11,8 @@ All notable changes to this project are listed here, newest first. The project f
 - Performance and memory review: notes that `viewModelScope` and `lifecycleScope` run on the main dispatcher, and flags loops with no exit.
 - Performance and memory review: a definite leak (Activity, Context or View kept too long, receiver or listener never unregistered) is always Blocking; an unbounded cache is Important.
 - Combined review never drops a Blocking finding when it trims to about 12; it drops Suggestions first, then Likely Important ones.
+- Confidence is now calibrated: Confirmed only when the whole problem is visible in code that was read; anything that depends on unseen build config, other modules, callers or runtime data is Likely.
+- Combined review ranks within a severity by confidence, then by impact on users or the runtime, and settles severity disagreements by the skill that owns the topic. A broken UI convention such as a hardcoded color is Important, not Blocking.
 - Combined review: every finding uses the same fields, and findings dropped to stay near 12 are listed one line each under "Not shown" so the summary counts match what is listed.
 - Compose review: a missing `key` on a lazy list whose items can change is Important.
 - The specialist reviews now allow up to about 12 findings (was about 8); the combined review keeps about 12 in total.

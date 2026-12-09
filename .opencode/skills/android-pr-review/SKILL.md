@@ -18,8 +18,10 @@ You coordinate the three specialist reviews and return one review, not three. Ro
 3. **Run each one.** Use the skill by name (load it if your tool loads skills on demand) and follow its checklist, scope, and verification rules. If you can't load it, read its `SKILL.md` from this repository's `skills/` folder and apply it. If your tool can run work in parallel and you were asked to, you may run them side by side; otherwise run them one after another.
 4. **Merge.**
    - Combine duplicates. If two reviews flag the same root cause, keep one finding and note both angles.
-   - Rank by severity (Blocking, Important, Suggestion), then by confidence (Confirmed before Likely).
-   - Keep at most about 12 findings in total, but never drop a Blocking finding: if there are more than 12 Blocking findings, list them all. Otherwise drop Suggestions first, then Important findings marked Likely, then the weakest remaining Important ones, and say how many were dropped and what they were.
+   - Rank by severity (Blocking, Important, Suggestion). Within a severity, rank by confidence (Confirmed before Likely), then by impact on users or the runtime (crashes, leaks, main-thread work and hot-path costs before conventions and style).
+   - If two reviews would give the same finding different severities, use the skill that owns the topic: architecture rules go by the architecture review, UI conventions by the Compose review, leaks and speed by the performance and memory review.
+   - Don't upgrade confidence when merging. A finding is Confirmed only if the whole problem is visible in code you read.
+   - Keep at most about 12 findings in total, but never drop a Blocking finding: if there are more than 12 Blocking findings, list them all. Otherwise drop Suggestions first, then Important findings marked Likely, then the Important ones with the least impact on users or the runtime, and say how many were dropped and what they were.
    - Use the same fields for every finding, whichever specialist found it: severity section, confidence, `path:LINE`, "Why it matters", and "Fix". Fold any specialist "Evidence" or "What users will experience" text into "Why it matters".
 5. **Summarize.** End with counts of the findings shown and a one-line verdict on whether anything should block merge.
 

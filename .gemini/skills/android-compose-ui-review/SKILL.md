@@ -19,7 +19,7 @@ Check for AGENTS.md, design-system modules, theme definitions, and lint config (
 ## Verify before you report
 - Open the code. Don't flag from a search hit alone; read the composable around it.
 - Reason about intent. `contentDescription = null` is right for a purely decorative image and wrong for one that carries information (a profile picture, an icon-only button). Say which it is. A hardcoded value may be a deliberate one-off; check whether a theme token exists first.
-- Mark confidence: **Confirmed** if you saw the problem in the code, **Likely** if it depends on code you couldn't see (for example, whether a type is stable).
+- Mark confidence honestly. **Confirmed** only if the whole problem is visible in code you read. **Likely** if it depends on something you couldn't see: the Compose compiler setup (for example, whether a type counts as stable), other modules, callers, or runtime data.
 - If you find nothing, say "No findings". Don't invent issues to fill the page.
 
 ## Compose checklist
@@ -37,7 +37,7 @@ Check for AGENTS.md, design-system modules, theme definitions, and lint config (
 ViewBinding lifecycle (null out in onDestroyView), RecyclerView adapters using DiffUtil, no heavy work in onBindViewHolder, no leaked Views via listeners.
 
 ## Severity
-Label every finding **Blocking** (crash, visible jank, a11y blocker, broken lifecycle), **Important** (likely regression or real cost), or **Suggestion** (nice to have). A missing `key` on a lazy list whose items can change, reorder, or be inserted is Important, because state and animations attach to the wrong rows.
+Label every finding **Blocking** (crash, visible jank, a11y blocker, broken lifecycle), **Important** (likely regression or real cost), or **Suggestion** (nice to have). A missing `key` on a lazy list whose items can change, reorder, or be inserted is Important, because state and animations attach to the wrong rows. Breaking a UI convention the team wrote down (for example a hardcoded color where the team requires theme tokens) is Important, not Blocking, unless it also causes a crash, visible jank, or an accessibility blocker.
 
 ## Cut the noise
 Max ~12 findings, grouped by root cause. No repeats of resolved or muted items; on re-review look only at new changes. Skip pure taste. Stay in your lane: leave layering and module rules to the architecture review, and leaks or main-thread work to the performance and memory review.
