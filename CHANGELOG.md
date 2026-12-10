@@ -2,6 +2,10 @@
 
 All notable changes to this project are listed here, newest first. The project follows [semantic versioning](https://semver.org). The version lives in `.claude-plugin/plugin.json`.
 
+## 1.0.2
+
+- The reviewer agent now has a display color, Android green, so it is easy to spot in the task list and transcript: `color: green` for Claude (which only accepts named colors) and `#3DDC84`, the green from Android's brand guidelines, for OpenCode. Gemini CLI documents no color field, so none is set there. Nothing about what the agent or the skills do has changed.
+
 ## 1.0.1
 
 - The GitHub repository was renamed from `android-review-plugin` to `droidlens`. The plugin manifest (`homepage`, `repository`), the README clone, `marketplace add`, and copy commands, and `AGENTS.md` now use the new address. Nothing about the skills or the agent changed. The old address redirects.

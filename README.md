@@ -64,6 +64,8 @@ It follows the steps in [How a review works](#how-a-review-works) and keeps thes
 | OpenCode | `.opencode/agents/droidlens-reviewer.md` | `droidlens-reviewer` |
 | Gemini CLI | `.gemini/agents/droidlens-reviewer.md` | `droidlens-reviewer` |
 
+To spot the agent quickly, it has a display color, Android green: `green` in Claude, which only accepts eight named colors, and `#3DDC84`, the green in Android's brand guidelines, in OpenCode. Gemini CLI's documentation lists no color setting, so the agent has none there. Claude's documentation doesn't say whether agents that come from a plugin honor `color`, and this hasn't been confirmed in a real session.
+
 The agent works best with the skills installed next to it. Installing the plugin gives you both in Claude, and the install script below installs both for OpenCode and Gemini CLI.
 
 ## How a review works

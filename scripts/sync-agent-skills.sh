@@ -20,6 +20,11 @@ done
 
 rm -rf "$root/.opencode/agents" "$root/.gemini/agents"
 mkdir -p "$root/.opencode/agents" "$root/.gemini/agents"
+# Display color of the agent: Android green. Claude reads `color:` from the source file and only
+# accepts named colors, so it gets `green`. OpenCode takes a hex color, so it gets Android's
+# brand green, #3DDC84 (from Android's brand guidelines).
+# Gemini CLI documents no color field, so none is written for it.
+opencode_color="#3DDC84"
 for src in "$root"/agents/*.md; do
   file="$(basename "$src")"
   name="${file%.md}"
@@ -29,6 +34,7 @@ for src in "$root"/agents/*.md; do
   {
     printf -- '---\n'
     printf 'description: %s\n' "$description"
+    printf 'color: "%s"\n' "$opencode_color"
     printf 'mode: subagent\n'
     printf 'permissions:\n'
     printf '  - action: edit\n    resource: "*"\n    effect: deny\n'
