@@ -126,7 +126,7 @@ cd droidlens
 | `gemini` | `~/.gemini/skills/` and `agents/` | `.gemini/skills/` and `agents/` in the project |
 | `claude` (no plugin) | `~/.claude/skills/` and `agents/` | `.claude/skills/` and `agents/` in the project |
 
-The project is the folder you pass with `--project-dir`, or the current folder if you leave it out. Add `--no-agent` to install only the skills, `--dry-run` to see what it would copy, and `--help` for all options.
+The project is the folder you pass with `--project-dir`, or the current folder if you leave it out. Add `--no-agent` to install only the skills, `--agent-only` to install only the agent (it runs the `droidlens-pr-review` skill, so have the skills installed too, from the plugin or the script), `--dry-run` to see what it would copy, and `--help` for all options.
 
 ### Claude
 

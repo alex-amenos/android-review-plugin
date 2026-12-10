@@ -6,6 +6,7 @@ All notable changes to this project are listed here, newest first. The project f
 
 - `scripts/install-skills.sh` now supports `--tool claude`, for people who use Claude without the plugin. At user scope it installs the skills into `~/.claude/skills/` and the agent into `~/.claude/agents/`; at project scope, into `.claude/` of the project. The agent file comes from the Claude-format source in `agents/`.
 - The script sets the skills and agents folders explicitly for every tool and scope (OpenCode, Gemini CLI, Claude; user and project) instead of deriving the agents folder from the skills folder. Where the files go is unchanged for OpenCode and Gemini CLI. A trailing slash in `--project-dir` is now ignored.
+- `--agent-only` installs only the `droidlens-reviewer` agent, for any tool and scope. It can't be combined with `--no-agent`.
 - README: a table of where each tool and scope installs, the no-plugin Claude steps, and how they update.
 - Skills and the agent are unchanged.
 
