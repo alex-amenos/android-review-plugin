@@ -8,6 +8,34 @@ Agent skills for reviewing Android pull requests: architecture, Jetpack Compose 
 
 The skills review a pull request the way a plainspoken senior Android engineer would. The `droidlens-` prefix keeps them easy to find next to other Android skills. They learn the team's own architecture instead of applying a generic style guide, label every finding as **blocking**, **important**, or **suggestion**, and keep noise low. They only comment: humans own the merge, and nothing here pushes code or approves a PR.
 
+## Contents
+
+- [Skills](#skills)
+- [Agent](#agent)
+- [How a review works](#how-a-review-works)
+- [Supported tools](#supported-tools)
+- [Install](#install)
+  - [Claude](#claude)
+  - [OpenCode](#opencode)
+  - [Gemini CLI](#gemini-cli)
+  - [Other tools](#other-tools)
+- [Updating](#updating)
+  - [Claude](#claude-1)
+  - [OpenCode](#opencode-1)
+  - [Gemini CLI](#gemini-cli-1)
+  - [Upgrading from 0.x (renamed in 1.0.0)](#upgrading-from-0x-renamed-in-100)
+  - [Checking what you have](#checking-what-you-have)
+- [Usage](#usage)
+  - [What you need](#what-you-need)
+  - [Running a review](#running-a-review)
+  - [Using the agent](#using-the-agent)
+  - [What you get back](#what-you-get-back)
+  - [Tips](#tips)
+  - [What the skills won't do](#what-the-skills-wont-do)
+- [Contributing](#contributing)
+- [Versioning](#versioning)
+- [Structure](#structure)
+
 ## Skills
 
 | Skill | What it checks |
