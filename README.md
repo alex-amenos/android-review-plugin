@@ -22,7 +22,7 @@ The skills review a pull request the way a plainspoken senior Android engineer w
 
 `droidlens-reviewer` is a ready-made reviewer agent that uses the skills above. Where a skill is a set of instructions your agent loads when it fits, the agent is a separate reviewer you hand a pull request to. It reviews in its own context and returns one combined review, so a long review doesn't fill up your main conversation.
 
-It reviews the way [droidfast.dev](https://droidfast.dev/) describes its own approach, as an independent interpretation:
+It follows the steps in [How a review works](#how-a-review-works) and keeps these habits:
 
 - **One review, not five.** It covers architecture, Compose UI, performance, memory, and security, and merges them into a single ranked list.
 - **The team's rules first.** It learns your architecture from `AGENTS.md`, your docs, and the Gradle module graph before judging anything.
@@ -37,6 +37,22 @@ It reviews the way [droidfast.dev](https://droidfast.dev/) describes its own app
 | Gemini CLI | `.gemini/agents/droidlens-reviewer.md` | `droidlens-reviewer` |
 
 The agent works best with the skills installed next to it. Installing the plugin gives you both in Claude, and the install script below installs both for OpenCode and Gemini CLI.
+
+## How a review works
+
+Every review follows the same steps, whether you run one skill or the agent. Each specialist skill does steps 1 to 3 for its own area. `droidlens-pr-review` and the agent add steps 4 and 5.
+
+1. **Scope.** The reviewer works out what it is reviewing (a PR, a branch, a diff, a module, or the whole project) and says so at the top. With a diff it reports only problems the change introduces; older ones go in a short "Pre-existing" note.
+2. **Learn the team's rules.** It reads `AGENTS.md`, the README, architecture docs, and whatever the repo already enforces (lint rules, design-system modules, the Gradle module graph, and for security the manifest and build types), and follows those instead of a generic style guide. The architecture and security reviews state the profile they inferred, so you can correct it.
+3. **Check and verify.** It applies its checklist, then opens the code before reporting anything: a search hit is only a pointer. Each finding gets a severity (Blocking, Important, or Suggestion) and a confidence: **Confirmed** if the whole problem is visible in code it read, **Likely** if it depends on something it couldn't see.
+4. **Merge.** It picks the specialist reviews that apply to the changed files, runs them, merges duplicates, and ranks by severity, then confidence, then impact. It keeps at most about 15 findings. Blocking findings are never dropped, and anything cut is listed under "Not shown".
+5. **Check the tests and summarize.** It looks at whether new or changed logic has tests written the way the team writes them, names the pre-merge checks your docs ask for and says whether it ran them, and ends with counts and whether anything should block merge. It never approves.
+
+| You run | What happens |
+| --- | --- |
+| A specialist skill, such as `droidlens-security` | Steps 1 to 3 for that area only, with its own list of findings. |
+| `droidlens-pr-review` | All five steps. It chooses the specialists from the changed files and says which it skipped. |
+| `droidlens-reviewer` (the agent) | The same as `droidlens-pr-review`, in its own context. Given an earlier review, it looks only at what changed since then and skips findings that were fixed, answered, or muted. It is read-only. |
 
 ## Supported tools
 
@@ -310,10 +326,6 @@ In short: edit only `skills/`, re-run the checks in [`evals/`](evals/README.md),
 ## Versioning
 
 The project uses [semantic versioning](https://semver.org). The current version is in `.claude-plugin/plugin.json`, and what changed in each version is in [CHANGELOG.md](CHANGELOG.md).
-
-## Notes
-
-The review approach is inspired by the point of view of [droidfast.dev](https://droidfast.dev/), an AI code review product for Android pull requests. This project is an independent interpretation and is not affiliated with or endorsed by droidfast.dev.
 
 ## Structure
 

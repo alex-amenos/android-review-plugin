@@ -8,7 +8,7 @@ The project is called **droidlens**. Every skill and the agent start with `droid
 
 Agent skills, and a reviewer agent, for reviewing Android pull requests: architecture, Jetpack Compose UI, performance/memory, and security. The skills use the open `SKILL.md` format and ship for Claude (as a plugin), OpenCode, and Gemini CLI. There is no application code and no build step; the product is Markdown and a few shell scripts.
 
-The review approach is inspired by droidfast.dev. This project is independent. Never present it as affiliated with or endorsed by droidfast.dev, and never copy that site's text.
+Write the skills in your own words. Don't copy text from other review guides, products, or websites, and don't present this project as affiliated with or endorsed by anyone else.
 
 ## Layout
 
