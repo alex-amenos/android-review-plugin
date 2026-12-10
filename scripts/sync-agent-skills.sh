@@ -20,6 +20,10 @@ done
 
 rm -rf "$root/.opencode/agents" "$root/.gemini/agents"
 mkdir -p "$root/.opencode/agents" "$root/.gemini/agents"
+# Display color of the agent. Claude reads `color:` from the source file (a named color, so
+# cyan is the closest to the icon). OpenCode takes a hex color, so it gets the icon's teal.
+# Gemini CLI documents no color field, so none is written for it.
+opencode_color="#2DD4BF"
 for src in "$root"/agents/*.md; do
   file="$(basename "$src")"
   name="${file%.md}"
@@ -29,6 +33,7 @@ for src in "$root"/agents/*.md; do
   {
     printf -- '---\n'
     printf 'description: %s\n' "$description"
+    printf 'color: "%s"\n' "$opencode_color"
     printf 'mode: subagent\n'
     printf 'permissions:\n'
     printf '  - action: edit\n    resource: "*"\n    effect: deny\n'

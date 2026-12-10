@@ -1,5 +1,6 @@
 ---
 description: Reviews Android pull requests, branches, and diffs and returns one combined review covering architecture, Compose UI, performance, memory, and security. Use when asked to review an Android PR or to do a full Android code review.
+color: "#2DD4BF"
 mode: subagent
 permissions:
   - action: edit
