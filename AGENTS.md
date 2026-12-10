@@ -20,7 +20,7 @@ agents/<name>.md                Source of truth for the reviewer agent, in Claud
 .opencode/skills/, .opencode/agents/   Generated from skills/ and agents/ for OpenCode. Do not edit.
 .gemini/skills/, .gemini/agents/       Generated from skills/ and agents/ for Gemini CLI. Do not edit.
 scripts/sync-agent-skills.sh    Regenerates the four folders above.
-scripts/install-skills.sh       Installs or updates the skills and the agent for OpenCode or Gemini CLI.
+scripts/install-skills.sh       Installs or updates the skills and the agent for OpenCode, Gemini CLI, or Claude without the plugin.
 assets/droidlens.svg            Project icon, used by the README.
 evals/                          Test project with planted issues (fixtures/), expected findings, and run results.
 CHANGELOG.md                    Release notes, newest first.

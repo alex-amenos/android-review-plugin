@@ -106,21 +106,27 @@ Every tool can use the skills at two levels:
 | Project | `claude plugin install ... --scope project` | `.opencode/skills/` | `.gemini/skills/` |
 | User | `claude plugin install ...` (default) | `~/.config/opencode/skills/` | `~/.gemini/skills/` |
 
-For OpenCode and Gemini CLI, "installing" means copying the skill folders into the right directory. Clone this repo first:
+For OpenCode and Gemini CLI, "installing" means copying the skill folders and the agent file into the right directories. Claude users normally install the plugin instead, but the same script can also install without it. Clone this repo first:
 
 ```bash
 git clone https://github.com/alex-amenos/droidlens
 ```
 
-You can copy the folders by hand, as shown in each section below, or let the install script do it. The script installs the skills and the `droidlens-reviewer` agent:
+You can copy the folders by hand, as shown in each section below, or let the install script do it. The script installs the skills and the `droidlens-reviewer` agent, each into the folders that match the tool and the scope you choose:
 
 ```bash
 cd droidlens
-./scripts/install-skills.sh --tool opencode --scope user        # or: --tool gemini
+./scripts/install-skills.sh --tool opencode --scope user        # or: --tool gemini, --tool claude
 ./scripts/install-skills.sh --tool opencode --scope project --project-dir ../your-android-project
 ```
 
-Add `--no-agent` to install only the skills, `--dry-run` to see what it would copy, and `--help` for all options.
+| Tool | `--scope user` | `--scope project` |
+| --- | --- | --- |
+| `opencode` | `~/.config/opencode/skills/` and `agents/` (or under `$XDG_CONFIG_HOME/opencode/` if that is set) | `.opencode/skills/` and `agents/` in the project |
+| `gemini` | `~/.gemini/skills/` and `agents/` | `.gemini/skills/` and `agents/` in the project |
+| `claude` (no plugin) | `~/.claude/skills/` and `agents/` | `.claude/skills/` and `agents/` in the project |
+
+The project is the folder you pass with `--project-dir`, or the current folder if you leave it out. Add `--no-agent` to install only the skills, `--agent-only` to install only the agent (it runs the `droidlens-pr-review` skill, so have the skills installed too, from the plugin or the script), `--dry-run` to see what it would copy, and `--help` for all options.
 
 ### Claude
 
@@ -146,7 +152,9 @@ claude plugin install droidlens@droidlens --scope project
 
 Committing a project-scope install enables the plugin for your teammates but doesn't download it to their machines. Each collaborator runs the `claude plugin install ... --scope project` command once per clone.
 
-The plugin includes the skills and the agent. In Claude the agent is named `droidlens:droidlens-reviewer`. To use the agent without the plugin, copy `agents/droidlens-reviewer.md` into your project's `.claude/agents/` (project level) or `~/.claude/agents/` (user level), and install the skills too.
+The plugin includes the skills and the agent. In Claude the agent is named `droidlens:droidlens-reviewer`.
+
+**Without the plugin.** Run `./scripts/install-skills.sh --tool claude --scope user` (or `--scope project --project-dir ...`) from your clone. It copies the skills to `~/.claude/skills/` and the agent to `~/.claude/agents/`, or to `.claude/` in the project. Without the plugin, the names have no `droidlens:` prefix (the agent is `droidlens-reviewer`), and `claude plugin update` doesn't update them: pull your clone and run the script again. Don't use both the plugin and the script for the same scope, or you will get two copies of each skill.
 
 You can also download the packaged `.plugin` file and add it from the plugin settings in the Claude desktop app.
 
@@ -209,7 +217,7 @@ How you update depends on the tool and on where you installed: at user level (ev
 
 ### Claude
 
-Refresh the marketplace listing, then update the plugin:
+If you installed the plugin, refresh the marketplace listing, then update the plugin. (If you used `install-skills.sh --tool claude` instead, pull your clone and run the script again with the same options.)
 
 ```bash
 claude plugin marketplace update droidlens
