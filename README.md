@@ -173,7 +173,9 @@ Any tool that reads `SKILL.md` folders can use the contents of `skills/` directl
 
 ## Updating
 
-Skills change over time, so update them from time to time. How depends on how you installed them.
+Skills and the agent change from time to time. [CHANGELOG.md](CHANGELOG.md) lists what changed in each version, and each release is a Git tag named `version/<version>`. Claude can refresh its marketplace and update the plugin for you. OpenCode and Gemini CLI can't: nothing tells you a new version exists, so check the changelog now and then and update by hand.
+
+How you update depends on the tool and on where you installed: at user level (every project) or at project level (one repository). Use the same level you installed with.
 
 ### Claude
 
@@ -184,25 +186,57 @@ claude plugin marketplace update droidlens
 claude plugin update droidlens@droidlens
 ```
 
-Then run `/reload-plugins` in an open session, or start a new one. You can also open `/plugin`, go to the **Installed** tab, select the plugin and choose **Update now**.
+`claude plugin update` finds where the plugin is installed by itself. If you installed it in more than one scope, choose one with `--scope user`, `--scope project`, or `--scope local`. For `project` and `local`, run the command from your project folder.
+
+The update only takes effect after a restart: start a new session, or run `/reload-plugins` in an open one. You can also open `/plugin`, go to the **Installed** tab, select the plugin and choose **Update now**. Confirm the result with `claude plugin list`, which shows the installed version.
 
 Auto-update is off by default for marketplaces that aren't Anthropic's. To turn it on, run `/plugin`, open the **Marketplaces** tab, select this marketplace and turn auto-update on.
 
 Updates are picked up when the plugin's `version` in `.claude-plugin/plugin.json` changes. If you are maintaining a fork, bump it with every change to a skill.
 
-### OpenCode and Gemini CLI
+### OpenCode
 
 Pull the latest changes in your clone, then run the install script again with the same options you used before. It replaces the installed copies of these skills and of the agent, and leaves any other skills and agents alone:
 
 ```bash
 cd droidlens
 git pull
+git fetch --tags
+git describe --tags          # the version of your clone, for example version/1.0.1
+
+# user level (installs into ~/.config/opencode/)
 ./scripts/install-skills.sh --tool opencode --scope user
+
+# project level (installs into .opencode/ of that project)
+./scripts/install-skills.sh --tool opencode --scope project --project-dir ~/path/to/your-android-project
 ```
 
-If you linked the skills with `gemini skills link`, a `git pull` in your clone is enough, because the link points at your copy.
+Add `--dry-run` to see what would be copied without changing anything. Then quit OpenCode and start it again, so it loads the new copies. If you installed at project level and share the project with a team, commit the changed files under `.opencode/`.
 
-If you copied the folders by hand, copy them again over the old ones. Delete the old folders first, so files that were removed upstream don't linger.
+If you copied the folders by hand, copy them again over the old ones. Delete the old `droidlens-*` folders and the old agent file first, so files that were removed upstream don't linger.
+
+### Gemini CLI
+
+The same script updates Gemini CLI. Pull the latest changes, then run it with `--tool gemini`:
+
+```bash
+cd droidlens
+git pull
+git fetch --tags
+git describe --tags          # the version of your clone, for example version/1.0.1
+
+# user level (installs into ~/.gemini/)
+./scripts/install-skills.sh --tool gemini --scope user
+
+# project level (installs into .gemini/ of that project)
+./scripts/install-skills.sh --tool gemini --scope project --project-dir ~/path/to/your-android-project
+```
+
+Add `--dry-run` to preview. Then start a new Gemini CLI session and run `/skills` (or `gemini skills list` in a terminal) to confirm the skills are found.
+
+If you linked the skills with `gemini skills link`, a `git pull` in your clone updates the skills, because the link points at your copy. The link covers only the skills, not the agent: copy the agent file again with `cp .gemini/agents/droidlens-reviewer.md ~/.gemini/agents/`.
+
+If you copied the folders by hand, copy them again, deleting the old `droidlens-*` folders and the old agent file first.
 
 ### Upgrading from 0.x (renamed in 1.0.0)
 
@@ -235,9 +269,19 @@ The GitHub repository was also renamed, from `android-review-plugin` to `droidle
 
 ### Checking what you have
 
+Compare what you have with the latest version, which is the newest `version/...` tag in the repository and the top entry of [CHANGELOG.md](CHANGELOG.md).
+
 - **Claude:** `claude plugin list` shows the installed version and scope.
-- **OpenCode:** the skills appear in the agent's list of available skills; ask it which skills it can use.
-- **Gemini CLI:** run `/skills`, or `gemini skills list` in a terminal.
+- **OpenCode and Gemini CLI:** the installed files don't record a version, so compare them with your clone. Pull the clone, run `git describe --tags` to see its version, then run the check below from the clone. If it prints nothing, what you installed is identical to your clone. If it prints differences or "No such file", update as described above. This example is for OpenCode at user level; for Gemini CLI, use `.gemini/` in the clone and `~/.gemini/` in place of `~/.config/opencode/`, and for project level use the `.opencode/` or `.gemini/` folder of your project.
+
+```bash
+for s in .opencode/skills/*/; do
+  diff -rq "$s" ~/.config/opencode/skills/$(basename "$s")
+done
+diff -q .opencode/agents/droidlens-reviewer.md ~/.config/opencode/agents/droidlens-reviewer.md
+```
+
+- To see which skills your tool found: ask OpenCode which skills it can use, or run `/skills` in Gemini CLI (`gemini skills list` in a terminal).
 
 ## Usage
 
