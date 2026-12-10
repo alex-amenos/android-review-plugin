@@ -4,7 +4,7 @@ All notable changes to this project are listed here, newest first. The project f
 
 ## 1.0.2
 
-- The reviewer agent now has a display color, so it is easy to spot in the task list and transcript: `color: cyan` for Claude (the closest of the named colors Claude accepts to the icon's teal) and `#2DD4BF`, the icon's teal, for OpenCode. Gemini CLI documents no color field, so none is set there. Nothing about what the agent or the skills do has changed.
+- The reviewer agent now has a display color, Android green, so it is easy to spot in the task list and transcript: `color: green` for Claude (which only accepts named colors) and `#3DDC84`, the green from Android's brand guidelines, for OpenCode. Gemini CLI documents no color field, so none is set there. Nothing about what the agent or the skills do has changed.
 
 ## 1.0.1
 
