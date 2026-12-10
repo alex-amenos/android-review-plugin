@@ -66,6 +66,7 @@ Don't move or delete a published tag. If a release is wrong, bump the version an
 ## Documentation
 
 - Keep the README accurate for all three tools. If you change an install path, a script option, or a skill's behavior, update the README in the same change.
+- The README starts with a Contents list. If you add, rename, or remove a heading in the README, update that list in the same change, so its links still work.
 - Don't claim something works unless it was run. Say what was tested and what wasn't, in PR descriptions and in the README.
 
 ## Scripts
