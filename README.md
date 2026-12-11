@@ -85,24 +85,22 @@ Every review follows the same steps, whether you run one skill or the agent. Eac
 
 ### What you get back
 
-Each review returns a short list of findings, most important first. Every finding has a severity, a confidence, a location, a concrete reason, and a suggested fix. This is a shortened excerpt of the latest run on the test project in `evals/` (version 1.1.0), where `...` marks findings left out:
+Each review returns a short list of findings, most important first. Every finding has a severity, a confidence, a location, a concrete reason, and a suggested fix. This is a shortened excerpt of the latest run on the test project in `evals/` (version 1.1.0, run by the reviewer agent), where `...` marks findings left out. The scope and profile lines at the top are not shown:
 
 ```
-Scope reviewed: whole project, no diff available (evals/fixtures/sample-android-app)   Reviews run: architecture, compose-ui, perf-memory, security   Skipped: none
-
 Blocking
-- [Confirmed] feature/profile/build.gradle.kts:5 - Feature module depends on :core:data-impl
-  Why it matters: the team rule is that features use :core:data-api only and only :app wires -impl modules; the dependency couples the feature to the implementation and defeats the api/impl split.
-  Fix: remove the data-impl dependency; the app module wires the implementation.
+- [Confirmed] feature/profile/build.gradle.kts:5 - :feature:profile depends on :core:data-impl
+  Why it matters: AGENTS.md says features depend on `data-api` only, and only `:app` may depend on `-impl` modules. This edge lets the profile feature reach the concrete repository, and nothing in the profile code uses data-impl. :feature:settings (build.gradle.kts:4-5) is correct.
+  Fix: Remove line 5. Let `:app` wire `DefaultUserRepository` through DI.
 ...
 
 Important
-- [Confirmed] feature/profile/.../ProfileScreen.kt:19 - remember without a key
-  Why it matters: the sorted list is not recomputed when `followers` changes, so the screen shows stale data.
-  Fix: `remember(followers) { followers.sortedBy { it.name } }`.
+- [Confirmed] feature/profile/src/main/kotlin/com/example/profile/ProfileScreen.kt:18 - Bare `collectAsState`
+  Why it matters: Collection continues while the app is in the background and wastes work. `collectAsStateWithLifecycle` stops it. SettingsScreen.kt:13 already uses the lifecycle-aware version.
+  Fix: `val user by viewModel.state.collectAsStateWithLifecycle()`.
 ...
 
-Summary: 9 blocking, 6 important, 0 suggestion. Blocking items should be fixed before merge. What looks good: ...
+Summary: 8 blocking, 7 important, 0 suggestion. Blocking items should be fixed before merge. This was a code read only. I did not run the app, Lint or any tests, and AGENTS.md lists no pre-merge checks.
 ```
 
 The full run, with scoring, is in [`evals/results/1.1.0.md`](evals/results/1.1.0.md). That folder keeps only the latest report.
