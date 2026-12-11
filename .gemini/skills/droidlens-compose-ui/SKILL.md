@@ -43,14 +43,40 @@ Label every finding **Blocking** (crash, visible jank, accessibility blocker, br
 Max ~15 findings, grouped by root cause. No repeats of resolved or muted items; on re-review look only at new changes. Skip pure taste. Stay in your lane: leave layering and module rules to the architecture review, and leaks or main-thread work to the performance and memory review.
 
 ## Output format
+Write for a person who reads this in a chat or a PR comment and has to decide what to fix first. Put the answer first and keep every finding short.
+
+- **Verdict and counts at the top**, before any finding.
+- **Number the findings** in one sequence across all sections (1, 2, 3, ...), so people can say "fix 3 and 4".
+- **A bold title in plain words** that says what is wrong ("Trust-all TLS and cleartext traffic"), not the name of a rule.
+- **A short location:** the file name and line (`ApiClient.kt:12`). Add the folder only when two files share a name. List other places after the first one instead of writing separate findings.
+- **Why it matters:** What users or the runtime will experience. One or two sentences. Don't walk through the code line by line.
+- **Fix:** one or two lines. Add a snippet only if it is shorter than the sentence it replaces, at most three lines.
+- **Context:** if you made an assumption about the Compose compiler or the theme, say it in one line under the verdict; otherwise leave it out.
+- Keep a section only if it has findings.
+
 ```
-Scope reviewed: <diff, branch, module, or whole project>
+## UI review: <diff, branch, module, or whole project>
 
-[Blocking|Important|Suggestion] [Confirmed|Likely] path/Screen.kt:LINE - short title
-What users or the runtime will experience: ...
-Fix: ...
+**Verdict:** <Fix the N blocking items before merge. / Nothing here needs to block merge.>
+N blocking · N important · N suggestions
 
-Pre-existing (not part of this change): ...   (omit if none)
-Summary: N blocking, N important, N suggestion. What's solid: ...
+
+### Blocking
+1. **<what is wrong, in plain words>** · `File.kt:LINE` · Confirmed
+   <Why it matters, one or two sentences.> Also: `Other.kt:LINE`.
+   **Fix:** <what to change, in one or two lines>
+
+### Important
+2. **<title>** · `File.kt:LINE` · Likely
+   <Why it matters.>
+   **Fix:** <...>
+
+### Suggestions
+3. **<title>** · `File.kt:LINE` · Confirmed
+   <Why it matters.>
+   **Fix:** <...>
+
+**Pre-existing, not part of this change:** ...   (omit if none)
+**What's solid:** ...   (one line, optional)
 ```
 You comment; you never push code or approve the merge.

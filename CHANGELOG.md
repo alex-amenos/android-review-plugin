@@ -2,6 +2,19 @@
 
 All notable changes to this project are listed here, newest first. The project follows [semantic versioning](https://semver.org). The version lives in `.claude-plugin/plugin.json`.
 
+## 2.0.0
+
+The output format of every review changed so a person can read it quickly. This is a major version because the format is something people and tools may rely on. The checks, the severity names (Blocking, Important, Suggestion), the confidence labels (Confirmed, Likely), the cap of about 15 findings, and the rule that the skills only comment are all unchanged.
+
+- **The verdict and the counts come first.** The old "Summary:" line at the end is gone; the answer to "does anything block merge?" is now the first thing you read.
+- **Findings are numbered in one sequence** across Blocking, Important, and Suggestions, so you can say "fix 3 and 4". A section with no findings is left out.
+- **Each finding is short:** a bold title in plain words, a short location (file name and line, not the full path), the confidence, one or two sentences on why it matters, and a fix in one or two lines. The labelled lines `Why it matters:`, `Evidence:`, `What users or the runtime will experience:`, and `How it can be abused:` are replaced by that one sentence.
+- **The context is short:** the inferred architecture profile is 3 to 5 bullets, and "what the app protects" is one line.
+- "Not shown" is one compact line per finding. "What looks good" is one optional line.
+- All five skills use the same layout, and the agent returns the combined one. The agent file is unchanged.
+- If you parse reviews, the old `[Blocking] [Confirmed] path:LINE - title` lines and the final `Summary:` line no longer exist.
+- Evals: the test project was re-run through the reviewer agent with the new format (see `evals/results/2.0.0.md`), and the scoring line for format in `evals/expected.md` was updated.
+
 ## 1.1.0
 
 - `scripts/install-skills.sh` now supports `--tool claude`, for people who use Claude without the plugin. At user scope it installs the skills into `~/.claude/skills/` and the agent into `~/.claude/agents/`; at project scope, into `.claude/` of the project. The agent file comes from the Claude-format source in `agents/`.
