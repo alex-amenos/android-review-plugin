@@ -75,7 +75,7 @@ Every review follows the same steps, whether you run one skill or the agent. Eac
 2. **Learn the team's rules.** It reads `AGENTS.md`, the README, architecture docs, and whatever the repo already enforces (lint rules, design-system modules, the Gradle module graph, and for security the manifest and build types), and follows those instead of a generic style guide. The architecture and security reviews state the profile they inferred, so you can correct it.
 3. **Check and verify.** It applies its checklist, then opens the code before reporting anything: a search hit is only a pointer. Each finding gets a severity (Blocking, Important, or Suggestion) and a confidence: **Confirmed** if the whole problem is visible in code it read, **Likely** if it depends on something it couldn't see.
 4. **Merge.** It picks the specialist reviews that apply to the changed files, runs them, merges duplicates, and ranks by severity, then confidence, then impact. It keeps at most about 15 findings. Blocking findings are never dropped, and anything cut is listed under "Not shown".
-5. **Check the tests and summarize.** It looks at whether new or changed logic has tests written the way the team writes them, names the pre-merge checks your docs ask for and says whether it ran them, and ends with counts and whether anything should block merge. It never approves.
+5. **Check the tests and summarize.** It looks at whether new or changed logic has tests written the way the team writes them, names the pre-merge checks your docs ask for and says whether it ran them, and opens the review with the counts and whether anything should block merge. It never approves.
 
 | You run | What happens |
 | --- | --- |
@@ -85,25 +85,32 @@ Every review follows the same steps, whether you run one skill or the agent. Eac
 
 ### What you get back
 
-Each review returns a short list of findings, most important first. Every finding has a severity, a confidence, a location, a concrete reason, and a suggested fix. This is a shortened excerpt of the latest run on the test project in `evals/` (version 1.1.0, run by the reviewer agent), where `...` marks findings left out. The scope and profile lines at the top are not shown:
+Each review opens with a verdict and the counts, so you know at once whether anything should block merge. Findings follow, numbered in one sequence and grouped by severity, most important first. Every finding has a bold title, a short location, a confidence, a sentence or two on why it matters, and a fix.
 
-```
-Blocking
-- [Confirmed] feature/profile/build.gradle.kts:5 - :feature:profile depends on :core:data-impl
-  Why it matters: AGENTS.md says features depend on `data-api` only, and only `:app` may depend on `-impl` modules. This edge lets the profile feature reach the concrete repository, and nothing in the profile code uses data-impl. :feature:settings (build.gradle.kts:4-5) is correct.
-  Fix: Remove line 5. Let `:app` wire `DefaultUserRepository` through DI.
-...
+This is a shortened excerpt of the latest run on the test project in `evals/` (version 2.0.0, run by the reviewer agent), where `...` marks parts left out:
 
-Important
-- [Confirmed] feature/profile/src/main/kotlin/com/example/profile/ProfileScreen.kt:18 - Bare `collectAsState`
-  Why it matters: Collection continues while the app is in the background and wastes work. `collectAsStateWithLifecycle` stops it. SettingsScreen.kt:13 already uses the lifecycle-aware version.
-  Fix: `val user by viewModel.state.collectAsStateWithLifecycle()`.
-...
+> ## Android review: whole project `sample-android-app` (no diff or git history, so I read every file and treated all of it as in scope)
+>
+> **Verdict:** Fix the 8 blocking items before merge.
+> 8 blocking · 7 important · 0 suggestions. Reviews run: architecture, compose-ui, perf-memory, security. Skipped: none.
+>
+> ...
+>
+> ### Blocking
+> 6. **`:feature:profile` depends on `:core:data-impl`** · `feature/profile/build.gradle.kts:5` · Confirmed
+>    Only `:app` may depend on `-impl` modules. This couples the feature to the implementation and bypasses the `data-api` contract. Nothing in the profile sources imports it.
+>    **Fix:** Remove the line. `:feature:settings` already shows the right setup.
+>
+> ...
+>
+> ### Important
+> 13. **Flow collected with `collectAsState` instead of the lifecycle-aware version** · `ProfileScreen.kt:18` · Confirmed
+>     The screen keeps collecting while the app is in the background. `SettingsScreen.kt:13` uses `collectAsStateWithLifecycle`.
+>     **Fix:** Use `val user by viewModel.state.collectAsStateWithLifecycle()`.
+>
+> ...
 
-Summary: 8 blocking, 7 important, 0 suggestion. Blocking items should be fixed before merge. This was a code read only. I did not run the app, Lint or any tests, and AGENTS.md lists no pre-merge checks.
-```
-
-The full run, with scoring, is in [`evals/results/1.1.0.md`](evals/results/1.1.0.md). That folder keeps only the latest report.
+The full run, with scoring, is in [`evals/results/2.0.0.md`](evals/results/2.0.0.md). That folder keeps only the latest report.
 
 | Severity | Meaning |
 | --- | --- |

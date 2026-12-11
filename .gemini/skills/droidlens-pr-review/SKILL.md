@@ -23,30 +23,49 @@ You coordinate the four specialist reviews and return one review, not four. Rout
    - If two reviews would give the same finding different severities, use the skill that owns the topic: architecture rules go by the architecture review, UI conventions by the Compose review, leaks and speed by the performance and memory review, and exposure of secrets, data, or components by the security review.
    - Don't upgrade confidence when merging. A finding is Confirmed only if the whole problem is visible in code you read.
    - Keep at most about 15 findings in total, but never drop a Blocking finding: if there are more than 15 Blocking findings, list them all. Otherwise drop Suggestions first, then Important findings marked Likely, then the Important ones with the least impact on users or the runtime, and say how many were dropped and what they were.
-   - Use the same fields for every finding, whichever specialist found it: severity section, confidence, `path:LINE`, "Why it matters", and "Fix". Fold any specialist "Evidence", "What users will experience", or "How it can be abused" text into "Why it matters".
+   - Use the same layout for every finding, whichever specialist found it (see Output format). Fold any specialist "Evidence", "What users or the runtime will experience", or "How it can be abused" text into the one "Why it matters" sentence.
 5. **Check the tests.** Learn how the team tests from AGENTS.md and the existing test sources (framework, naming, fixtures). If the change adds or alters logic (a ViewModel, use case, repository, mapper, or parser) and no test in the change covers it while its siblings have tests, report one finding, Important if the logic can fail in ways users notice and Suggestion otherwise. Don't ask for tests for generated code, plain UI layout, or trivial changes. With no diff, report one finding for the most important untested logic you found. Say you read the tests; don't say they pass unless you ran them.
-6. **Summarize.** End with counts of the findings shown and a one-line verdict on whether anything should block merge. If AGENTS.md or the README lists checks to run before merge (formatter, lint, tests), name them in one line and say whether you ran them.
+6. **Summarize.** Put the verdict and the counts at the top of the review, not at the end: whether anything should block merge, and how many findings of each severity. If AGENTS.md or the README lists checks to run before merge (formatter, lint, tests), name them in one line at the end and say whether you ran them.
 
 ## Output format
+Write for a person who reads this in a chat or a PR comment and has to decide what to fix first. Put the answer first and keep every finding short.
+
+- **Verdict and counts at the top**, before any finding.
+- **Number the findings** in one sequence across all sections (1, 2, 3, ...), so people can say "fix 3 and 4".
+- **A bold title in plain words** that says what is wrong ("Trust-all TLS and cleartext traffic"), not the name of a rule.
+- **A short location:** the file name and line (`ApiClient.kt:12`). Add the folder only when two files share a name. List other places after the first one instead of writing separate findings.
+- **Why it matters:** What users or the runtime will experience, or how it can be abused. Fold the specialist's evidence into this. One or two sentences. Don't walk through the code line by line.
+- **Fix:** one or two lines. Add a snippet only if it is shorter than the sentence it replaces, at most three lines.
+- **Context:** the team's rules and what the app protects, in one or two lines. Don't paste each specialist's profile.
+- Keep a section only if it has findings.
+
 ```
-Scope reviewed: <what>   Reviews run: architecture, compose-ui, perf-memory, security   Skipped: <none or which, and why>
+## Android review: <what was reviewed>
 
-Blocking
-- [Confirmed] path/File.kt:LINE - title
-  Why it matters: ...
-  Fix: ...
+**Verdict:** <Fix the N blocking items before merge. / Nothing here needs to block merge.>
+N blocking · N important · N suggestions. Reviews run: <architecture, compose-ui, perf-memory, security>. Skipped: <none, or which and why>.
 
-Important
-- ...
+**Context:** <the team's rules and what the app protects, in one or two lines>
 
-Suggestions
-- ...
+### Blocking
+1. **<what is wrong, in plain words>** · `File.kt:LINE` · Confirmed
+   <Why it matters, one or two sentences.> Also: `Other.kt:LINE`.
+   **Fix:** <what to change, in one or two lines>
 
-Not shown (N dropped to stay near 15)   (omit if none)
-- [Likely] path/File.kt:LINE - title, severity it would have had
+### Important
+2. **<title>** · `File.kt:LINE` · Likely
+   <Why it matters.>
+   **Fix:** <...>
 
-Pre-existing (not part of this change): ...   (omit if none)
-Checks the team asks for before merge: <list, and whether you ran them>   (omit if none are listed)
-Summary: N blocking, N important, N suggestion. <Blocking items should be fixed before merge. / Nothing here needs to block merge.>
+### Suggestions
+3. **<title>** · `File.kt:LINE` · Confirmed
+   <Why it matters.>
+   **Fix:** <...>
+
+### Not shown (N dropped to stay near 15)   (omit if none)
+- `File.kt:LINE` · <title> · <Important|Suggestion>, <Confirmed|Likely>
+
+**Pre-existing, not part of this change:** ...   (omit if none)
+**Before merge, the team asks for:** <the checks, and whether you ran them>   (omit if none are listed)
 ```
-Dropped findings go only under "Not shown", one line each, never under Blocking, Important, or Suggestions, so the counts in the summary match what is listed above it. If there are no findings, say "No findings" and what you checked. Never claim to approve the PR; merge decisions belong to humans and branch protection.
+Dropped findings go only under "Not shown", one line each, never under Blocking, Important, or Suggestions, so the counts at the top match what is listed. If there are no findings, say "No findings" in the verdict and what you checked. Never claim to approve the PR; merge decisions belong to humans and branch protection.
